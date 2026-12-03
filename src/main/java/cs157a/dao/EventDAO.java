@@ -15,6 +15,38 @@ import cs157a.util.Db;
 public class EventDAO {
 
     /**
+     * The next few events for one team: anything that has not finished yet,
+     * soonest first. CURDATE() is the database server's date, so an event
+     * stays listed through its last day.
+     */
+    public List<Event> findUpcoming(int teamId, int limit) throws SQLException {
+
+        String sql = "SELECT e.event_id, e.event_name, e.track_id, t.track_name, "
+                   + "       e.start_date, e.end_date, e.event_type "
+                   + "FROM events e "
+                   + "JOIN tracks t ON e.track_id = t.track_id "
+                   + "WHERE e.team_id = ? AND e.end_date >= CURDATE() "
+                   + "ORDER BY e.start_date "
+                   + "LIMIT ?";
+
+        List<Event> events = new ArrayList<>();
+
+        try (Connection con = Db.get();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, teamId);
+            ps.setInt(2, limit);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    events.add(mapRow(rs));
+                }
+            }
+        }
+        return events;
+    }
+
+    /**
      * The whole calendar for one team, soonest first.
      *
      * The JOIN brings in the track name: events only stores track_id, but the

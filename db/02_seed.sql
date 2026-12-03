@@ -9,6 +9,8 @@
 --     manager@apex.example     / manager123    (Manager,  Apex Racing)
 --     engineer@apex.example    / engineer123   (Engineer, Apex Racing)
 --     driver@apex.example      / driver123     (Driver,   Apex Racing, car 44)
+--     driver2@apex.example     / driver123     (Driver,   Apex Racing, car 12)
+--     driver3@apex.example     / driver123     (Driver,   Apex Racing, car 8)
 --     rookie@redline.example   / rookie123     (Driver,   Redline, car 7)
 --
 -- The password_hash values are produced by PasswordHasher. To add an account:
@@ -404,3 +406,65 @@ INSERT INTO laps (session_id, lap_number, lap_time_sec, is_valid) VALUES
     (@sesQual, 4,  98.210, 0),
     (@sesRace, 1, 101.902, 1), (@sesRace, 2, 101.447, 1), (@sesRace, 3, 101.515, 1),
     (@sesWet,  1, 117.330, 1), (@sesWet,  2, 115.884, 1), (@sesWet,  3, 115.201, 1);
+
+
+-- ============================================================================
+-- Two more Apex Racing drivers, for the driver leaderboard.
+--
+-- Every other team has a single driver, and the leaderboard only compares
+-- drivers inside one team, so Apex needs more than one to have anything to
+-- rank. Jake is quick over one lap but inconsistent; Kai is slower but steady.
+-- Both log in with the same password as the other demo drivers: driver123.
+-- These rows reuse @car2, @evSummer, @evRace and the @set... variables set in
+-- the section above, so this file must still be run from top to bottom.
+-- ============================================================================
+
+INSERT INTO users
+(team_id, email, password_hash, display_name, phone, role)
+VALUES
+    (1, 'driver2@apex.example',
+     'pbkdf2-sha256$210000$k03cxmhN5acf9qYyOwSoVQ==$IbkyK35PSUlAOUcts+mUrwbpzf6gNTIMhtSPI2EUh9I=',
+     'Jake Moreno', '408-555-0104', 'Driver'),
+    (1, 'driver3@apex.example',
+     'pbkdf2-sha256$210000$k03cxmhN5acf9qYyOwSoVQ==$IbkyK35PSUlAOUcts+mUrwbpzf6gNTIMhtSPI2EUh9I=',
+     'Kai Ward', '408-555-0105', 'Driver');
+
+SET @jake = LAST_INSERT_ID();
+SET @kai  = @jake + 1;
+
+INSERT INTO drivers (user_id, driver_number, license_class, years_racing) VALUES
+    (@jake, 12, 'SCCA Full Competition', 3),
+    (@kai,   8, 'SCCA Novice',           1);
+
+INSERT INTO sessions
+(event_id, car_id, setup_id, driver_user_id, session_type, session_date,
+ weather, air_temp_c, driver_feedback)
+VALUES
+    (@evSummer, @car2, @setQual, @jake, 'Test',     '2026-06-12', 'Clear',      26.00,
+     'Found time in Turn 5 but overdrove the Corkscrew twice'),
+    (@evRace,   1,     @setWet,  @jake, 'Race',     '2026-08-23', 'Light Rain', 16.00,
+     'Lost the rear on the brakes into Turn 11'),
+    (@evRace,   @car2, @setRace, @kai,  'Practice', '2026-08-21', 'Sunny',      26.50,
+     'Still learning the track, car felt predictable');
+
+SET @sesJakeDry = LAST_INSERT_ID();
+SET @sesJakeWet = @sesJakeDry + 1;
+SET @sesKai     = @sesJakeDry + 2;
+
+INSERT INTO laps (session_id, lap_number, lap_time_sec, is_valid) VALUES
+    (@sesJakeDry, 1, 101.210, 1), (@sesJakeDry, 2, 100.420, 1),
+    (@sesJakeDry, 3,  98.900, 0), (@sesJakeDry, 4,  99.701, 1),
+    (@sesJakeDry, 5, 102.950, 1),
+    (@sesJakeWet, 1, 116.902, 1), (@sesJakeWet, 2, 118.410, 1),
+    (@sesKai,     1, 103.112, 1), (@sesKai,     2, 102.640, 1),
+    (@sesKai,     3, 102.511, 1), (@sesKai,     4, 102.733, 1),
+    (@sesKai,     5, 102.590, 1);
+
+-- Two Apex events that have not happened yet, so the driver dashboard's
+-- "Upcoming events" list has something to show. Every other event above is
+-- already in the past.
+INSERT INTO events
+(event_name, track_id, team_id, start_date, end_date, event_type)
+VALUES
+    ('Laguna Seca Season Opener', 1, 1, '2027-03-19', '2027-03-21', 'Race Weekend'),
+    ('Laguna Seca Pre-Season Test', 1, 1, '2027-02-26', '2027-02-26', 'Test Day');

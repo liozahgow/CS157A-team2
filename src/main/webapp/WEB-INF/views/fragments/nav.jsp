@@ -29,6 +29,8 @@
         if ("events".equals(active))   return new String[] { "Team",        "Events" };
         if ("sessions".equals(active)) return new String[] { "Engineering", "Sessions" };
         if ("setups".equals(active))   return new String[] { "Engineering", "Setup search" };
+        if ("leaderboard".equals(active)) return new String[] { "Performance", "Leaderboard" };
+        if ("driver".equals(active))   return new String[] { "Performance", "My racing" };
         if ("admin".equals(active))    return new String[] { "Admin",       "Team approval" };
         if ("profile".equals(active))  return new String[] { "Account",     "Profile" };
         return new String[] { "Console", "Overview" };
@@ -44,6 +46,7 @@
     boolean isManager  = "Manager".equals(role);
     boolean isEngineer = "Engineer".equals(role) || isManager;
     boolean isAdmin    = "Admin".equals(role);
+    boolean hasTeam    = navUser != null && navUser.getTeamId() != null;
     String[] where     = path(active);
 %>
 
@@ -69,6 +72,14 @@
       <span class="rail-label">Engineering</span>
       <a class="rail-link <%= on(active, "sessions") %>" href="<%= ctx %>/app/sessions"><span class="ico ico-sessions"></span>Sessions</a>
       <a class="rail-link <%= on(active, "setups") %>"   href="<%= ctx %>/app/setups"><span class="ico ico-setups"></span>Setup search</a>
+    <% } %>
+
+    <% if (hasTeam) { %>
+      <span class="rail-label">Performance</span>
+      <% if ("Driver".equals(role)) { %>
+        <a class="rail-link <%= on(active, "driver") %>" href="<%= ctx %>/app/driver"><span class="ico ico-helmet"></span>My racing</a>
+      <% } %>
+      <a class="rail-link <%= on(active, "leaderboard") %>" href="<%= ctx %>/app/leaderboard"><span class="ico ico-leaderboard"></span>Leaderboard</a>
     <% } %>
 
     <% if (isAdmin) { %>

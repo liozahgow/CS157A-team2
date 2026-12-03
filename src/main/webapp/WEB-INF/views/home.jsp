@@ -44,6 +44,12 @@
         modules.add(new String[] { "/app/sessions", "Sessions",      "Record sessions, lap times and tire usage." });
         modules.add(new String[] { "/app/setups",   "Setup search",  "Fastest setup per track, class and weather." });
     }
+    if ("Driver".equals(role)) {
+        modules.add(new String[] { "/app/driver",   "My racing",     "Your sessions, laps, personal bests and feedback." });
+    }
+    if (user.getTeamId() != null) {
+        modules.add(new String[] { "/app/leaderboard", "Leaderboard", "How your team's drivers compare at each track." });
+    }
     if (isAdmin) {
         modules.add(new String[] { "/app/admin",    "Team approval", "Approve new teams or suspend existing ones." });
     }

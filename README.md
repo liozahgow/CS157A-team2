@@ -260,6 +260,18 @@ All ten functional requirements are built and working end to end.
 - Bar charts under the lap, session and setup tables. They plot the gap to the
   fastest lap rather than the lap time, because bars drawn from zero would all
   look the same.
+- **Driver leaderboard** at `/app/leaderboard`, open to every team member
+  (drivers included, the admin excluded). It ranks a team's drivers at one
+  track by best valid lap and shows the gap, average and standard deviation,
+  filtered by car class and weather. The ranking and the gap come from the
+  `RANK()` and `MIN() OVER ()` window functions in `LeaderboardDAO`. Apex has
+  three drivers in the seed so there is something to compare.
+- **Driver dashboard** at `/app/driver`, for drivers only (`DriverFilter`).
+  A driver sees their own sessions, the laps of any session they drove, their
+  personal best at each track with their position inside the team (a CTE with
+  `RANK() OVER (PARTITION BY track_id ...)` in `DriverDashboardDAO`), the
+  team's upcoming events, and can write feedback on their own sessions only.
+  Setup names are never shown to drivers.
 - The ER diagram lives in `references/Pitwall_ERD.drawio` (editable) and
   `references/Pitwall_ERD.png`.
 

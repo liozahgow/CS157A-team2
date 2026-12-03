@@ -260,6 +260,14 @@ code {
   -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='3.4'/><path d='M12 2.7v2.7M12 18.6v2.7M2.7 12h2.7M18.6 12h2.7M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9'/></svg>");
           mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='3.4'/><path d='M12 2.7v2.7M12 18.6v2.7M2.7 12h2.7M18.6 12h2.7M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9'/></svg>");
 }
+.ico-helmet {
+  -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3.4 15.6a8.6 8.6 0 0 1 17.2-1.4v4.6H6.2a2.8 2.8 0 0 1-2.8-2.8z'/><path d='M11.4 10.4h9'/><path d='M14 10.4v4.4h6.6'/></svg>");
+          mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3.4 15.6a8.6 8.6 0 0 1 17.2-1.4v4.6H6.2a2.8 2.8 0 0 1-2.8-2.8z'/><path d='M11.4 10.4h9'/><path d='M14 10.4v4.4h6.6'/></svg>");
+}
+.ico-leaderboard {
+  -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M9 20.4V10.6h6v9.8'/><path d='M3.6 20.4v-6h5.4M15 15.6h5.4v4.8'/><path d='M2.8 20.4h18.4'/><path d='M12 3.4l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z'/></svg>");
+          mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M9 20.4V10.6h6v9.8'/><path d='M3.6 20.4v-6h5.4M15 15.6h5.4v4.8'/><path d='M2.8 20.4h18.4'/><path d='M12 3.4l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z'/></svg>");
+}
 .ico-admin {
   -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 2.9l7.4 2.9v5.6c0 4.5-3 8.3-7.4 9.7-4.4-1.4-7.4-5.2-7.4-9.7V5.8z'/><path d='M8.9 11.9l2.3 2.3 4-4.1'/></svg>");
           mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 2.9l7.4 2.9v5.6c0 4.5-3 8.3-7.4 9.7-4.4-1.4-7.4-5.2-7.4-9.7V5.8z'/><path d='M8.9 11.9l2.3 2.3 4-4.1'/></svg>");

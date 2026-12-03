@@ -22,6 +22,8 @@ Re-running `01_schema.sql` drops the tables, so all rows are lost. Re-running
 | manager@apex.example | manager123 | Manager | Apex Racing |
 | engineer@apex.example | engineer123 | Engineer | Apex Racing |
 | driver@apex.example | driver123 | Driver | Apex Racing (car 44) |
+| driver2@apex.example | driver123 | Driver | Apex Racing (car 12) |
+| driver3@apex.example | driver123 | Driver | Apex Racing (car 8) |
 | rookie@redline.example | rookie123 | Driver | Redline Motorsport (car 7) |
 
 These passwords are test data only. Never reuse them for a real account.

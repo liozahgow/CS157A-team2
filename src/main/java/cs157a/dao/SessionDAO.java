@@ -91,6 +91,34 @@ public class SessionDAO {
     }
 
     /**
+     * Every session one driver has driven for this team, newest first. Feeds
+     * the driver dashboard. teamId stays in the WHERE clause like every other
+     * team query, even though a driver only ever belongs to one team.
+     */
+    public List<SessionRow> findByDriver(int driverUserId, int teamId) throws SQLException {
+
+        String sql = SELECT_SESSION
+                   + "WHERE s.driver_user_id = ? AND e.team_id = ? "
+                   + "ORDER BY s.session_date DESC, s.session_id DESC";
+
+        List<SessionRow> rows = new ArrayList<>();
+
+        try (Connection con = Db.get();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, driverUserId);
+            ps.setInt(2, teamId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    rows.add(mapRow(rs));
+                }
+            }
+        }
+        return rows;
+    }
+
+    /**
      * Records one session and returns its new id.
      *
      * driver_user_id points at the drivers table, so the database itself
@@ -143,6 +171,32 @@ public class SessionDAO {
             ps.setInt(2, sessionId);
             ps.setInt(3, teamId);
             ps.executeUpdate();
+        }
+    }
+
+    /**
+     * Saves feedback a driver writes about their own session.
+     *
+     * Unlike updateFeedback, the WHERE clause also checks driver_user_id, so a
+     * driver can only ever change sessions they drove themselves. Returns the
+     * number of rows changed: 0 means the session was not theirs.
+     */
+    public int updateOwnFeedback(int sessionId, int driverUserId, int teamId,
+                                 String feedback) throws SQLException {
+
+        String sql = "UPDATE sessions SET driver_feedback = ? "
+                   + "WHERE session_id = ? "
+                   + "  AND driver_user_id = ? "
+                   + "  AND event_id IN (SELECT event_id FROM events WHERE team_id = ?)";
+
+        try (Connection con = Db.get();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, feedback);
+            ps.setInt(2, sessionId);
+            ps.setInt(3, driverUserId);
+            ps.setInt(4, teamId);
+            return ps.executeUpdate();
         }
     }
 
