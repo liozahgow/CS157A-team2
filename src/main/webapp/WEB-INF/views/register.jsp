@@ -29,7 +29,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pitwall - Create an account</title>
   <link rel="icon" href="<%= ctx %>/images/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="<%= ctx %>/css/style.css">
+  <%@ include file="/WEB-INF/views/fragments/styles.jsp" %>
 </head>
 <body>
 
@@ -44,9 +44,9 @@
 
     <div>
       <div class="readout">
-        <span><b>SYS</b>Pitwall race operations</span>
-        <span><b>JOIN</b>Drivers + engineers: invite code</span>
-        <span><b>NEW</b>Managers: register a team</span>
+        <span><b>System</b>Pitwall race operations</span>
+        <span><b>Joining</b>Drivers and engineers: invite code</span>
+        <span><b>New team</b>Managers: register a team</span>
       </div>
       <h1 class="auth-headline">New crew member?<br><em>Get on the system.</em></h1>
     </div>
@@ -54,7 +54,6 @@
 
   <main class="auth-panel">
     <div class="auth-form">
-      <span class="eyebrow">New account</span>
       <h1>Create an account</h1>
       <p class="subtitle">It takes less than a minute.</p>
 

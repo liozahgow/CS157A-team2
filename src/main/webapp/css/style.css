@@ -10,8 +10,8 @@
 
    Sections:
      1. Design tokens          7. Forms
-     2. Base                   8. Tables, status LEDs, gauges
-     3. Module rail            9. Home: banner + module grid
+     2. Base                   8. Tables, status LEDs, gauges, comparison chart
+     3. Module rail + icons    9. Home: banner + module grid
      4. Status bar + layout   10. Timing board, session, profile
      5. Panels and alerts     11. Login / register
      6. Buttons               12. Motion + small screens
@@ -20,17 +20,17 @@
 
 /* ---------- 1. Design tokens ---------- */
 :root {
-  --bg:      #07080a;
-  --bg-2:    #0b0c0f;
-  --panel:   #0f1115;
-  --panel-2: #151820;
-  --input:   #090a0d;
-  --line:    #1e222a;
-  --line-2:  #2a2f39;
+  --bg:      #14161b;
+  --bg-2:    #191c22;
+  --panel:   #1e222a;
+  --panel-2: #262b35;
+  --input:   #12151a;
+  --line:    #333945;
+  --line-2:  #454c5a;
 
   --text:    #e8eaee;
-  --text-2:  #b3b8c2;
-  --muted:   #6f7682;
+  --text-2:  #c6cbd4;
+  --muted:   #8b93a1;
 
   --red:      #e10600;
   --red-text: #ff3b30;
@@ -60,8 +60,8 @@ body {
   background-color: var(--bg);
   /* faint engineering grid */
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
   background-size: 32px 32px;
   color: var(--text);
   font-family: var(--sans);
@@ -168,22 +168,13 @@ code {
 .rail-link {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 7px 18px;
+  gap: 11px;
+  padding: 8px 18px;
   font-size: 13px;
   color: var(--text-2);
   text-decoration: none;
   border-left: 2px solid transparent;
   transition: background 0.12s, color 0.12s;
-}
-.rail-link code {
-  background: none;
-  border: 0;
-  padding: 0;
-  font-size: 10.5px;
-  letter-spacing: 0.06em;
-  color: var(--muted);
 }
 .rail-link:hover { background: var(--panel); color: var(--text); }
 .rail-link.active {
@@ -191,30 +182,25 @@ code {
   color: var(--text);
   border-left-color: var(--red);
 }
-.rail-link.active code { color: var(--red-text); }
 
 .rail-foot {
   border-top: 1px solid var(--line);
   padding: 14px 18px 16px;
 }
-.rail-user {
-  display: block;
-  color: var(--text);
-  text-decoration: none;
-  margin-bottom: 10px;
-}
-.rail-user b { display: block; font-size: 13px; font-weight: 600; }
-.rail-user small {
+.rail-id { margin-bottom: 12px; }
+.rail-id > span { display: block; font-size: 14px; line-height: 1.6; color: var(--text); }
+.rail-id b {
   font-family: var(--mono);
   font-size: 10.5px;
-  letter-spacing: 0.08em;
+  font-weight: 500;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
 }
-.rail-user:hover b, .rail-user.active b { color: var(--red-text); }
+.rail-id .role { font-family: var(--mono); letter-spacing: 0.08em; color: var(--red-text); }
 .rail-logout {
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
@@ -222,6 +208,94 @@ code {
 }
 .rail-logout:hover { color: var(--red-text); }
 
+
+/* ---------- 3b. Icons ---------- */
+/* Each icon is an inline SVG used as a mask, so it is painted in
+   currentColor and follows whatever state its link is in. Nothing
+   extra is downloaded and nothing goes blurry when it is scaled. */
+.ico {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  vertical-align: -3px;
+  background-color: transparent;
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+          mask-position: center;
+  -webkit-mask-size: contain;
+          mask-size: contain;
+}
+/* A browser without mask support shows nothing rather than a block. */
+@supports (-webkit-mask-image: url('')) or (mask-image: url('')) {
+  .ico { background-color: currentColor; }
+}
+
+.ico-overview {
+  -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3.6 18a8.4 8.4 0 1 1 16.8 0'/><path d='M12 18l4.2-5.2'/><circle cx='12' cy='18' r='1.3' fill='%23000' stroke='none'/></svg>");
+          mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3.6 18a8.4 8.4 0 1 1 16.8 0'/><path d='M12 18l4.2-5.2'/><circle cx='12' cy='18' r='1.3' fill='%23000' stroke='none'/></svg>");
+}
+.ico-roster {
+  -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M9 4.2h6v2.6H9z'/><path d='M15.3 5.5h2c.7 0 1.2.6 1.2 1.3v12.5c0 .7-.5 1.3-1.2 1.3H6.7c-.7 0-1.2-.6-1.2-1.3V6.8c0-.7.5-1.3 1.2-1.3h2'/><path d='M8.6 11.2h6.8M8.6 14.2h6.8M8.6 17.2h4'/></svg>");
+          mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M9 4.2h6v2.6H9z'/><path d='M15.3 5.5h2c.7 0 1.2.6 1.2 1.3v12.5c0 .7-.5 1.3-1.2 1.3H6.7c-.7 0-1.2-.6-1.2-1.3V6.8c0-.7.5-1.3 1.2-1.3h2'/><path d='M8.6 11.2h6.8M8.6 14.2h6.8M8.6 17.2h4'/></svg>");
+}
+.ico-cars {
+  -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 14.9l.5-2.3a2 2 0 0 1 1.6-1.5l3-.5 2.3-1.9a3 3 0 0 1 1.9-.7h2.1c.8 0 1.6.4 2 1.1l1.3 2 2.2.6c.8.2 1.3.9 1.3 1.7v1.5h-1.7'/><path d='M5.5 14.9H3.3M9.5 14.9h5'/><circle cx='7.5' cy='15' r='2.1'/><circle cx='16.5' cy='15' r='2.1'/><path d='M17.2 7h4.2M19.3 7v2.5'/></svg>");
+          mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 14.9l.5-2.3a2 2 0 0 1 1.6-1.5l3-.5 2.3-1.9a3 3 0 0 1 1.9-.7h2.1c.8 0 1.6.4 2 1.1l1.3 2 2.2.6c.8.2 1.3.9 1.3 1.7v1.5h-1.7'/><path d='M5.5 14.9H3.3M9.5 14.9h5'/><circle cx='7.5' cy='15' r='2.1'/><circle cx='16.5' cy='15' r='2.1'/><path d='M17.2 7h4.2M19.3 7v2.5'/></svg>");
+}
+.ico-tires {
+  -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='8.4'/><circle cx='12' cy='12' r='3.4'/><path d='M12 3.6v5M12 15.4v5M3.6 12h5M15.4 12h5'/></svg>");
+          mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='8.4'/><circle cx='12' cy='12' r='3.4'/><path d='M12 3.6v5M12 15.4v5M3.6 12h5M15.4 12h5'/></svg>");
+}
+.ico-events {
+  -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='3.6' y='5.2' width='16.8' height='15.2' rx='1.7'/><path d='M3.6 9.9h16.8M8 3.2v3.6M16 3.2v3.6'/><circle cx='8.3' cy='13.6' r='1' fill='%23000' stroke='none'/><circle cx='12' cy='13.6' r='1' fill='%23000' stroke='none'/><circle cx='15.7' cy='13.6' r='1' fill='%23000' stroke='none'/></svg>");
+          mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='3.6' y='5.2' width='16.8' height='15.2' rx='1.7'/><path d='M3.6 9.9h16.8M8 3.2v3.6M16 3.2v3.6'/><circle cx='8.3' cy='13.6' r='1' fill='%23000' stroke='none'/><circle cx='12' cy='13.6' r='1' fill='%23000' stroke='none'/><circle cx='15.7' cy='13.6' r='1' fill='%23000' stroke='none'/></svg>");
+}
+.ico-sessions {
+  -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='13.6' r='7.4'/><path d='M12 9.6v4.2l2.6 1.8'/><path d='M9.6 2.9h4.8M12 2.9v2.9M18.7 6.3l1.6-1.6'/></svg>");
+          mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='13.6' r='7.4'/><path d='M12 9.6v4.2l2.6 1.8'/><path d='M9.6 2.9h4.8M12 2.9v2.9M18.7 6.3l1.6-1.6'/></svg>");
+}
+.ico-setups {
+  -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='3.4'/><path d='M12 2.7v2.7M12 18.6v2.7M2.7 12h2.7M18.6 12h2.7M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9'/></svg>");
+          mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='3.4'/><path d='M12 2.7v2.7M12 18.6v2.7M2.7 12h2.7M18.6 12h2.7M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9'/></svg>");
+}
+.ico-admin {
+  -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 2.9l7.4 2.9v5.6c0 4.5-3 8.3-7.4 9.7-4.4-1.4-7.4-5.2-7.4-9.7V5.8z'/><path d='M8.9 11.9l2.3 2.3 4-4.1'/></svg>");
+          mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 2.9l7.4 2.9v5.6c0 4.5-3 8.3-7.4 9.7-4.4-1.4-7.4-5.2-7.4-9.7V5.8z'/><path d='M8.9 11.9l2.3 2.3 4-4.1'/></svg>");
+}
+.ico-person {
+  -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8' r='3.6'/><path d='M4.9 20.3a7.1 7.1 0 0 1 14.2 0'/></svg>");
+          mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8' r='3.6'/><path d='M4.9 20.3a7.1 7.1 0 0 1 14.2 0'/></svg>");
+}
+.ico-wx-clear {
+  -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M10.2 3.4l1.6 4.3 4.3 1.6-4.3 1.6-1.6 4.3-1.6-4.3-4.3-1.6 4.3-1.6z'/><path d='M17.6 13.6l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z'/></svg>");
+          mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M10.2 3.4l1.6 4.3 4.3 1.6-4.3 1.6-1.6 4.3-1.6-4.3-4.3-1.6 4.3-1.6z'/><path d='M17.6 13.6l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z'/></svg>");
+}
+.ico-wx-sunny {
+  -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='4.2'/><path d='M12 2.6v2.5M12 18.9v2.5M2.6 12h2.5M18.9 12h2.5M5.4 5.4l1.8 1.8M16.8 16.8l1.8 1.8M18.6 5.4l-1.8 1.8M7.2 16.8l-1.8 1.8'/></svg>");
+          mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='4.2'/><path d='M12 2.6v2.5M12 18.9v2.5M2.6 12h2.5M18.9 12h2.5M5.4 5.4l1.8 1.8M16.8 16.8l1.8 1.8M18.6 5.4l-1.8 1.8M7.2 16.8l-1.8 1.8'/></svg>");
+}
+.ico-wx-cloudy {
+  -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M7.3 18.4h9.4a3.8 3.8 0 0 0 .4-7.5 5.4 5.4 0 0 0-10.2-1.2 3.9 3.9 0 0 0 .4 8.7z'/></svg>");
+          mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M7.3 18.4h9.4a3.8 3.8 0 0 0 .4-7.5 5.4 5.4 0 0 0-10.2-1.2 3.9 3.9 0 0 0 .4 8.7z'/></svg>");
+}
+.ico-wx-rain {
+  -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M7.4 15.4h9.2a3.6 3.6 0 0 0 .4-7.1 5.2 5.2 0 0 0-9.8-1.2 3.7 3.7 0 0 0 .2 8.3z'/><path d='M9.1 18.1l-1 2.6M12.5 18.1l-1 2.6M15.9 18.1l-1 2.6'/></svg>");
+          mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M7.4 15.4h9.2a3.6 3.6 0 0 0 .4-7.1 5.2 5.2 0 0 0-9.8-1.2 3.7 3.7 0 0 0 .2 8.3z'/><path d='M9.1 18.1l-1 2.6M12.5 18.1l-1 2.6M15.9 18.1l-1 2.6'/></svg>");
+}
+.ico-wx-hot {
+  -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M14 14.7V5.6a2 2 0 1 0-4 0v9.1a4.2 4.2 0 1 0 4 0z'/><path d='M12 9.6v5.6'/></svg>");
+          mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M14 14.7V5.6a2 2 0 1 0-4 0v9.1a4.2 4.2 0 1 0 4 0z'/><path d='M12 9.6v5.6'/></svg>");
+}
+.ico-wx-humid {
+  -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3.2c0 0 5.9 6.1 5.9 9.7a5.9 5.9 0 0 1-11.8 0C6.1 9.3 12 3.2 12 3.2z'/></svg>");
+          mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3.2c0 0 5.9 6.1 5.9 9.7a5.9 5.9 0 0 1-11.8 0C6.1 9.3 12 3.2 12 3.2z'/></svg>");
+}
+
+/* Weather value with its icon in front. */
+.wx { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.wx .ico { width: 14px; height: 14px; vertical-align: 0; color: var(--muted); }
 
 /* ---------- 4. Status bar + layout ---------- */
 .statusbar {
@@ -235,7 +309,7 @@ code {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  background: rgba(7, 8, 10, 0.88);
+  background: rgba(20, 22, 27, 0.92);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
@@ -249,6 +323,19 @@ code {
 .statusbar .path b { color: var(--text); font-weight: 500; }
 .statusbar .right { display: flex; align-items: center; gap: 22px; }
 .statusbar .clock { color: var(--text); font-variant-numeric: tabular-nums; }
+.statusbar-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  color: var(--text-2);
+  text-decoration: none;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+.statusbar-user:hover { background: var(--panel); color: var(--text); border-color: var(--line-2); }
+.statusbar-user.active { color: var(--red-text); border-color: rgba(225, 6, 0, 0.5); }
 
 .led {
   display: inline-block;
@@ -425,7 +512,7 @@ code {
 .btn-success:hover { background: rgba(47, 210, 122, 0.12); border-color: var(--green); color: #5ee39a; }
 
 .btn-sm { height: 26px; padding: 0 10px; font-size: 10px; }
-.btn-block { width: 100%; justify-content: space-between; height: 40px; }
+.btn-block { width: 100%; justify-content: space-between; height: 40px; margin: 3px 0; }
 
 .actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
 .inline-form { display: inline; margin: 0; }
@@ -464,7 +551,7 @@ code {
 
 
 /* ---------- 7. Forms ---------- */
-.field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+.field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 17px; }
 .field label, .label {
   font-family: var(--mono);
   font-size: 10px;
@@ -677,6 +764,73 @@ tr.is-best td:first-child { box-shadow: inset 2px 0 0 var(--purple); }
 .meter .val { font-family: var(--mono); font-size: 11.5px; color: var(--text-2); white-space: nowrap; }
 
 
+/* Comparison chart: horizontal bars placed under a table, so a reader can
+   see the differences that the numbers only imply. Every bar width is worked
+   out in the JSP and written into the style attribute - no script involved. */
+.chart {
+  padding: 16px 18px 18px;
+  border-top: 1px solid var(--line);
+}
+.chart h3 { margin-bottom: 2px; }
+.chart-note {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.chart-row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 92px;
+  align-items: center;
+  gap: 12px;
+  padding: 3px 0;
+}
+.chart-label {
+  font-size: 12px;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chart-track {
+  position: relative;
+  height: 14px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.chart-bar {
+  display: block;
+  height: 100%;
+  min-width: 3px;
+  background: var(--red);
+}
+/* Purple is the fastest, the same convention the timing board uses. */
+.chart-bar.is-best { background: var(--purple); }
+/* Hatched: the row is in the table but does not count towards the best. */
+.chart-bar.is-out {
+  background: repeating-linear-gradient(135deg,
+    var(--line-2) 0 4px, transparent 4px 9px);
+}
+.chart-value {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+.chart-row.is-best .chart-label,
+.chart-row.is-best .chart-value { color: var(--text); font-weight: 600; }
+.chart-row.is-out .chart-label,
+.chart-row.is-out .chart-value { color: var(--muted); }
+
+@media (max-width: 760px) {
+  .chart-row { grid-template-columns: 92px minmax(0, 1fr) 78px; gap: 8px; }
+}
+
+
 /* ---------- 9. Home: banner + module grid ---------- */
 .hero {
   position: relative;
@@ -698,7 +852,7 @@ tr.is-best td:first-child { box-shadow: inset 2px 0 0 var(--purple); }
   inset: 0;
   z-index: -2;
   background: url("../images/hero.jpg") 70% 62% / cover no-repeat;
-  filter: grayscale(1) contrast(1.15) brightness(0.55);
+  filter: saturate(0.95) contrast(1.05) brightness(0.92);
 }
 .hero::after {
   content: "";
@@ -706,8 +860,8 @@ tr.is-best td:first-child { box-shadow: inset 2px 0 0 var(--purple); }
   inset: 0;
   z-index: -1;
   background:
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px),
-    linear-gradient(90deg, rgba(15, 17, 21, 0.97) 0%, rgba(15, 17, 21, 0.8) 42%, rgba(15, 17, 21, 0.1) 100%);
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 3px),
+    linear-gradient(90deg, rgba(30, 34, 42, 0.96) 0%, rgba(30, 34, 42, 0.74) 40%, rgba(30, 34, 42, 0.04) 100%);
 }
 .hero h1 { font-size: 26px; }
 .hero .meta { margin-top: 10px; }
@@ -728,17 +882,6 @@ tr.is-best td:first-child { box-shadow: inset 2px 0 0 var(--purple); }
     linear-gradient(var(--c), var(--c)) bottom right/ 14px 1px no-repeat,
     linear-gradient(var(--c), var(--c)) bottom right/ 1px 14px no-repeat;
 }
-.hud-tag {
-  position: absolute;
-  top: 20px;
-  right: 26px;
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.55);
-}
-
 /* Module launcher: a grid of cells split by 1px lines */
 .modules {
   display: grid;
@@ -766,15 +909,13 @@ tr.is-best td:first-child { box-shadow: inset 2px 0 0 var(--purple); }
 }
 .module:hover { background: var(--panel-2); color: var(--text); box-shadow: inset 2px 0 0 var(--red); }
 .module .code {
-  display: flex;
-  justify-content: space-between;
+  display: block;
   font-family: var(--mono);
   font-size: 10.5px;
   letter-spacing: 0.1em;
   color: var(--red-text);
   margin-bottom: 6px;
 }
-.module .code span { color: var(--muted); }
 .module b { font-size: 14px; font-weight: 600; }
 .module .desc { font-size: 12px; color: var(--muted); }
 .module .open {
@@ -860,41 +1001,47 @@ tr.is-best td:first-child { box-shadow: inset 2px 0 0 var(--purple); }
 
 
 /* ---------- 11. Login / register ---------- */
+/* The photo fills the window. A compact card sits in the top-left corner so
+   the car itself stays uncovered. */
 .auth {
+  position: relative;
   min-height: 100vh;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 440px;
-}
-.auth-visual {
-  position: sticky;
-  top: 0;
-  height: 100vh;
+  padding: 20px 26px 26px;
   isolation: isolate;
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 28px 36px;
-  border-right: 1px solid var(--line);
 }
-.auth-visual::before {
+.auth::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: url("../images/hero.jpg") 40% center / cover no-repeat;
-  filter: grayscale(1) contrast(1.15) brightness(0.5);
+  background: url("../images/hero.jpg") 50% center / cover no-repeat;
+  filter: saturate(1) contrast(1.02) brightness(0.9);
 }
-.auth-visual::after {
+/* Darkens the left edge and the foot of the page so text stays readable. */
+.auth::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   background:
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.25) 0 1px, transparent 1px 3px),
-    linear-gradient(180deg, rgba(7, 8, 10, 0.6) 0%, rgba(7, 8, 10, 0.1) 40%, rgba(7, 8, 10, 0.95) 100%);
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.12) 0 1px, transparent 1px 3px),
+    linear-gradient(100deg, rgba(10, 12, 16, 0.88) 0%, rgba(10, 12, 16, 0.5) 30%, rgba(10, 12, 16, 0) 58%),
+    linear-gradient(0deg, rgba(10, 12, 16, 0.8) 0%, rgba(10, 12, 16, 0) 34%);
 }
-.auth-visual .hud { inset: 16px; }
+
+/* Brand bar on top, strapline at the foot. Sits behind the card. */
+.auth-visual {
+  position: absolute;
+  inset: 20px 26px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.auth-visual a,
+.auth-visual .readout { pointer-events: auto; }
+.auth-visual .hud { inset: 0; }
 .auth-top {
   display: flex;
   justify-content: space-between;
@@ -908,10 +1055,11 @@ tr.is-best td:first-child { box-shadow: inset 2px 0 0 var(--purple); }
 }
 .auth-headline {
   margin: 14px 0 0;
-  font-size: clamp(26px, 3vw, 38px);
+  font-size: clamp(24px, 2.8vw, 36px);
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.02em;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6);
 }
 .auth-headline em { font-style: normal; color: var(--red-text); }
 .readout {
@@ -919,38 +1067,45 @@ tr.is-best td:first-child { box-shadow: inset 2px 0 0 var(--purple); }
   gap: 4px;
   padding: 10px 12px;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(7, 8, 10, 0.55);
+  background: rgba(16, 18, 23, 0.72);
   font-family: var(--mono);
   font-size: 10.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-2);
 }
-.readout b { display: inline-block; width: 44px; font-weight: 500; color: var(--muted); }
+.readout b { display: inline-block; width: 86px; font-weight: 500; color: var(--muted); }
 
+/* The card. In normal flow, so it lands in the top-left padding corner. */
 .auth-panel {
-  display: flex;
-  align-items: center;
-  padding: 40px 36px;
-  background: var(--bg-2);
+  position: relative;
+  z-index: 2;
+  width: 212px;
+  max-width: 100%;
+  margin-top: 38px;
+  padding: 18px 18px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: var(--radius);
+  background: rgba(14, 16, 21, 0.84);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 20px 54px rgba(0, 0, 0, 0.55);
 }
 .auth-form { width: 100%; }
-.auth-form h1 { font-size: 22px; }
-.auth-form .subtitle { color: var(--muted); margin: 6px 0 24px; font-size: 13px; }
-.auth-form .switch-auth { margin: 18px 0 0; font-size: 12.5px; color: var(--muted); }
-.auth-form .demo {
-  margin-top: 26px;
-  padding: 10px 12px;
-  border: 1px dashed var(--line-2);
-  font-size: 11.5px;
-  color: var(--muted);
-}
-.auth-form .demo b { color: var(--text-2); font-weight: 500; }
+.auth-form h1 { font-size: 19px; }
+.auth-form .subtitle { color: var(--muted); margin: 4px 0 16px; font-size: 12px; }
+.auth-form .switch-auth { margin: 14px 0 0; font-size: 12px; color: var(--muted); }
 
-@media (max-width: 900px) {
-  .auth { grid-template-columns: 1fr; }
-  .auth-visual { position: relative; height: 300px; border-right: 0; border-bottom: 1px solid var(--line); padding: 20px 22px; }
-  .auth-panel { padding: 28px 20px 48px; }
+
+/* Short windows: drop the readout before it can meet the card. */
+@media (max-height: 760px) {
+  .readout { display: none; }
+}
+@media (max-width: 760px) {
+  .auth { padding: 16px; }
+  .auth-visual { inset: 16px; }
+  .auth-panel { width: 100%; margin-top: 44px; }
+  .auth-top span { display: none; }
+  .auth-headline { display: none; }
 }
 
 

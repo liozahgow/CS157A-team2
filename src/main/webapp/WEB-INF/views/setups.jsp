@@ -2,6 +2,7 @@
     FR9 - best setup search. Rendered only by SetupSearchServlet.
 --%>
 <%@ page contentType="text/html; charset=UTF-8" %>
+<%@ include file="/WEB-INF/views/fragments/weather.jsp" %>
 <%@ page import="java.util.List, cs157a.model.SetupResult, cs157a.model.Track,
                  cs157a.util.Html" %>
 
@@ -37,7 +38,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pitwall - Best setup search</title>
   <link rel="icon" href="<%= ctx %>/images/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="<%= ctx %>/css/style.css">
+  <%@ include file="/WEB-INF/views/fragments/styles.jsp" %>
 </head>
 <body>
 
@@ -163,7 +164,7 @@
                 <span class="tag"><%= Html.escape(r.getChassisNo()) %></span>
                 <span class="sub"><%= Html.escape(r.getCarClass()) %></span>
               </td>
-              <td><%= Html.escape(r.getWeather()) %></td>
+              <td><%= weatherTag(r.getWeather()) %></td>
               <td class="num laptime"><%= r.getBestLapFormatted() %></td>
               <td class="num"><%= r.getSessionCount() %></td>
               <td class="num"><%= r.getLapCount() %></td>
@@ -177,6 +178,44 @@
           </tbody>
         </table>
       </div>
+
+      <%-- The ranking as bars: how much slower each setup is than the best one. --%>
+      <% double fastest = -1;
+         for (SetupResult r : results) {
+             if (r.getBestLapSec() == null) continue;
+             double v = r.getBestLapSec().doubleValue();
+             if (fastest < 0 || v < fastest) fastest = v;
+         }
+         if (fastest >= 0) {
+             double widest = 0.25;
+             for (SetupResult r : results) {
+                 if (r.getBestLapSec() == null) continue;
+                 double g = r.getBestLapSec().doubleValue() - fastest;
+                 if (g > widest) widest = g;
+             } %>
+        <div class="chart">
+          <h3>How far behind each setup is</h3>
+          <span class="chart-note">
+            Each bar is the gap between that setup's best lap and the quickest one in the list.
+          </span>
+          <% for (SetupResult r : results) {
+               if (r.getBestLapSec() == null) continue;
+               double  delta = r.getBestLapSec().doubleValue() - fastest;
+               boolean best  = delta == 0;
+               long    pct   = Math.round(delta / widest * 100);
+               String  cls   = best ? "is-best" : ""; %>
+            <div class="chart-row <%= cls %>">
+              <span class="chart-label"><%= Html.escape(r.getSetupName()) %></span>
+              <span class="chart-track">
+                <span class="chart-bar <%= cls %>" style="width: <%= pct %>%"></span>
+              </span>
+              <span class="chart-value"><%= best ? r.getBestLapFormatted()
+                                                 : String.format("+%.3f", delta) %></span>
+            </div>
+          <% } %>
+        </div>
+      <% } %>
+
       <p class="card-foot">
         Ride height in mm, tire pressure in psi.
       </p>

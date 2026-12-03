@@ -22,7 +22,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pitwall - Sign in</title>
   <link rel="icon" href="<%= ctx %>/images/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="<%= ctx %>/css/style.css">
+  <%@ include file="/WEB-INF/views/fragments/styles.jsp" %>
 </head>
 <body>
 
@@ -37,9 +37,9 @@
 
     <div>
       <div class="readout">
-        <span><b>SYS</b>Pitwall race operations</span>
-        <span><b>DATA</b>Laps / setups / tires / sessions</span>
-        <span><b>AUTH</b>Team members only</span>
+        <span><b>System</b>Pitwall race operations</span>
+        <span><b>Records</b>Laps / setups / tires / sessions</span>
+        <span><b>Access</b>Team members only</span>
       </div>
       <h1 class="auth-headline">Every lap. Every setup.<br><em>One pit wall.</em></h1>
     </div>
@@ -47,10 +47,6 @@
 
   <main class="auth-panel">
     <div class="auth-form">
-      <span class="eyebrow">Authentication</span>
-      <h1>Sign in</h1>
-      <p class="subtitle">Log in to your team's pit wall.</p>
-
       <% if ("bad".equals(error)) { %>
         <div class="alert alert-error">Wrong email or password.</div>
       <% } else if ("timeout".equals(error)) { %>
@@ -74,17 +70,12 @@
           <input type="password" id="password" name="password" autocomplete="current-password"
                  placeholder="Your password" required>
         </div>
-        <button type="submit" class="btn btn-primary btn-block">Log in</button>
+        <button type="submit" class="btn btn-primary">Log in</button>
       </form>
 
       <p class="switch-auth">
-        New to Pitwall? <a href="<%= ctx %>/register">Create an account</a>
+        New here? <a href="<%= ctx %>/register">Create an account</a>
       </p>
-
-      <div class="demo">
-        <b>Test account:</b> <code>manager@apex.example</code> / <code>manager123</code><br>
-        See db/README.md for the rest.
-      </div>
     </div>
   </main>
 

@@ -3,6 +3,7 @@
     Rendered only by SessionDetailServlet.
 --%>
 <%@ page contentType="text/html; charset=UTF-8" %>
+<%@ include file="/WEB-INF/views/fragments/weather.jsp" %>
 <%@ page import="java.util.List, cs157a.model.SessionRow, cs157a.model.Lap,
                  cs157a.model.TireSet, cs157a.model.TireUsage,
                  cs157a.dao.LapDAO, cs157a.util.Html" %>
@@ -36,7 +37,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pitwall - Session <%= s.getSessionId() %></title>
   <link rel="icon" href="<%= ctx %>/images/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="<%= ctx %>/css/style.css">
+  <%@ include file="/WEB-INF/views/fragments/styles.jsp" %>
 </head>
 <body>
 
@@ -57,7 +58,7 @@
         <span><b>Driver</b> <%= Html.escape(s.getDriverName()) %></span>
         <span><b>Setup</b> <%= s.getSetupName() == null ? "not recorded" : Html.escape(s.getSetupName()) %></span>
         <% if (s.getWeather() != null) { %>
-          <span><b>Weather</b> <%= Html.escape(s.getWeather()) %></span>
+          <span><b>Weather</b> <%= weatherTag(s.getWeather()) %></span>
         <% } %>
         <% if (s.getAirTempC() != null) { %>
           <span><b>Air</b> <%= s.getAirTempC() %> &deg;C</span>
@@ -146,6 +147,39 @@
             </tbody>
           </table>
         </div>
+
+        <%-- The same laps as bars, so the spread is visible at a glance.
+             Bar length is the gap to the fastest lap, not the lap time itself:
+             drawn from zero seconds every bar would look the same. --%>
+        <% if (stats != null && stats.count > 0) {
+             double widest = 0.25;                 // floor, so a tight session still reads
+             for (Lap l : laps) {
+                 double g = l.getLapTimeSec() - stats.best;
+                 if (g > widest) widest = g;
+             } %>
+          <div class="chart">
+            <h3>Gap to the fastest lap</h3>
+            <span class="chart-note">
+              Each bar is how far that lap fell behind <%= stats.getBestFormatted() %>.
+              Hatched bars are laps that do not count.
+            </span>
+            <% for (Lap l : laps) {
+                 double  delta = l.getLapTimeSec() - stats.best;
+                 boolean best  = l.isValid() && l.getLapTimeSec() == stats.best;
+                 long    pct   = Math.round(Math.max(delta, 0) / widest * 100);
+                 String  cls   = best ? "is-best" : (l.isValid() ? "" : "is-out"); %>
+              <div class="chart-row <%= cls %>">
+                <span class="chart-label">Lap <%= l.getLapNumber() %></span>
+                <span class="chart-track">
+                  <span class="chart-bar <%= cls %>" style="width: <%= pct %>%"></span>
+                </span>
+                <span class="chart-value"><%= best ? l.getFormatted()
+                                                   : String.format("%+.3f", delta) %></span>
+              </div>
+            <% } %>
+          </div>
+        <% } %>
+
         <p class="card-foot">
           <% if (stats != null) { %>
             Invalid laps are left out of the best and the average, so a lap where

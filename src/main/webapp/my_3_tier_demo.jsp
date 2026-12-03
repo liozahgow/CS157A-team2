@@ -3,7 +3,7 @@
 <html>
 <head>
   <title>Pitwall</title>
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+  <%@ include file="/WEB-INF/views/fragments/styles.jsp" %>
 </head>
 <body>
 <h1>Pitwall SQL Database</h1>

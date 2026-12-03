@@ -2,6 +2,7 @@
     FR5 - the team calendar. Rendered only by EventServlet.
 --%>
 <%@ page contentType="text/html; charset=UTF-8" %>
+<%@ include file="/WEB-INF/views/fragments/weather.jsp" %>
 <%@ page import="java.util.List, cs157a.model.Event, cs157a.model.SessionSummary,
                  cs157a.model.Track, cs157a.util.Html" %>
 
@@ -28,7 +29,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pitwall - Events</title>
   <link rel="icon" href="<%= ctx %>/images/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="<%= ctx %>/css/style.css">
+  <%@ include file="/WEB-INF/views/fragments/styles.jsp" %>
 </head>
 <body>
 
@@ -136,7 +137,7 @@
                   <td><span class="pill no-dot pill-gray"><%= Html.escape(s.getSessionType()) %></span></td>
                   <td class="strong"><%= Html.escape(s.getDriverName()) %></td>
                   <td><span class="tag"><%= Html.escape(s.getChassisNo()) %></span></td>
-                  <td><%= Html.escape(s.getWeather()) %></td>
+                  <td><%= weatherTag(s.getWeather()) %></td>
                 </tr>
               <% } %>
               </tbody>

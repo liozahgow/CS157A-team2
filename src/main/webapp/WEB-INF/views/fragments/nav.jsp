@@ -12,7 +12,6 @@
     A dynamic include runs as its own page, so the variable names here never
     clash with the ones in the page that includes it. Modules are shown by
     role, matching the filters (ManagerFilter, EngineerFilter, AdminFilter).
-    Each module has a three-letter code, like driver codes on a timing screen.
 --%>
 <%@ page pageEncoding="UTF-8" %>
 <%@ page import="cs157a.model.User, cs157a.util.Html" %>
@@ -56,34 +55,34 @@
 
   <nav class="rail-nav">
     <span class="rail-label">Console</span>
-    <a class="rail-link <%= on(active, "home") %>" href="<%= ctx %>/app/home">Overview <code>OVR</code></a>
+    <a class="rail-link <%= on(active, "home") %>" href="<%= ctx %>/app/home"><span class="ico ico-overview"></span>Overview</a>
 
     <% if (isManager) { %>
       <span class="rail-label">Team</span>
-      <a class="rail-link <%= on(active, "roster") %>" href="<%= ctx %>/app/roster">Roster <code>ROS</code></a>
-      <a class="rail-link <%= on(active, "cars") %>"   href="<%= ctx %>/app/cars">Cars <code>CAR</code></a>
-      <a class="rail-link <%= on(active, "tires") %>"  href="<%= ctx %>/app/tires">Tire sets <code>TYR</code></a>
-      <a class="rail-link <%= on(active, "events") %>" href="<%= ctx %>/app/events">Events <code>EVT</code></a>
+      <a class="rail-link <%= on(active, "roster") %>" href="<%= ctx %>/app/roster"><span class="ico ico-roster"></span>Roster</a>
+      <a class="rail-link <%= on(active, "cars") %>"   href="<%= ctx %>/app/cars"><span class="ico ico-cars"></span>Cars</a>
+      <a class="rail-link <%= on(active, "tires") %>"  href="<%= ctx %>/app/tires"><span class="ico ico-tires"></span>Tire sets</a>
+      <a class="rail-link <%= on(active, "events") %>" href="<%= ctx %>/app/events"><span class="ico ico-events"></span>Events</a>
     <% } %>
 
     <% if (isEngineer) { %>
       <span class="rail-label">Engineering</span>
-      <a class="rail-link <%= on(active, "sessions") %>" href="<%= ctx %>/app/sessions">Sessions <code>SES</code></a>
-      <a class="rail-link <%= on(active, "setups") %>"   href="<%= ctx %>/app/setups">Setup search <code>SET</code></a>
+      <a class="rail-link <%= on(active, "sessions") %>" href="<%= ctx %>/app/sessions"><span class="ico ico-sessions"></span>Sessions</a>
+      <a class="rail-link <%= on(active, "setups") %>"   href="<%= ctx %>/app/setups"><span class="ico ico-setups"></span>Setup search</a>
     <% } %>
 
     <% if (isAdmin) { %>
       <span class="rail-label">Admin</span>
-      <a class="rail-link <%= on(active, "admin") %>" href="<%= ctx %>/app/admin">Team approval <code>ADM</code></a>
+      <a class="rail-link <%= on(active, "admin") %>" href="<%= ctx %>/app/admin"><span class="ico ico-admin"></span>Team approval</a>
     <% } %>
   </nav>
 
   <% if (navUser != null) { %>
   <div class="rail-foot">
-    <a class="rail-user <%= on(active, "profile") %>" href="<%= ctx %>/app/profile" title="My profile">
-      <b><%= Html.escape(navUser.getDisplayName()) %></b>
-      <small><%= Html.escape(role) %></small>
-    </a>
+    <div class="rail-id">
+      <span><b>User Name:</b> <%= Html.escape(navUser.getDisplayName()) %></span>
+      <span><b>Role:</b> <span class="role"><%= Html.escape(role.toUpperCase()) %></span></span>
+    </div>
     <a class="rail-logout" href="<%= ctx %>/logout">Log out &rarr;</a>
   </div>
   <% } %>
@@ -96,6 +95,12 @@
     <span>DB pitwall</span>
     <span id="pw-date"></span>
     <span class="clock" id="pw-clock">--:--:--</span>
+    <% if (navUser != null) { %>
+      <a class="statusbar-user <%= on(active, "profile") %>"
+         href="<%= ctx %>/app/profile" title="My profile">
+        <span class="ico ico-person"></span>Profile
+      </a>
+    <% } %>
   </span>
 </div>
 

@@ -3,6 +3,16 @@
     Rendered only by SessionServlet.
 --%>
 <%@ page contentType="text/html; charset=UTF-8" %>
+<%@ include file="/WEB-INF/views/fragments/weather.jsp" %>
+
+<%!
+    /* The weather a session can be recorded under. Free text let two people
+       write the same weather two different ways, which then split the setup
+       search results, so the form offers a fixed list instead. */
+    static final String[] WEATHER_CHOICES = {
+        "Clear", "Sunny", "Cloudy", "Overcast", "Light Rain", "Heavy Rain", "Hot", "Humid"
+    };
+%>
 <%@ page import="java.util.List, cs157a.model.SessionRow, cs157a.model.Event,
                  cs157a.model.Car, cs157a.model.CarSetup, cs157a.model.DriverOption,
                  cs157a.util.Html" %>
@@ -35,7 +45,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pitwall - Sessions</title>
   <link rel="icon" href="<%= ctx %>/images/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="<%= ctx %>/css/style.css">
+  <%@ include file="/WEB-INF/views/fragments/styles.jsp" %>
 </head>
 <body>
 
@@ -109,7 +119,7 @@
                 <span class="sub mono"><%= Html.escape(s.getChassisNo()) %></span>
               </td>
               <td><%= s.getSetupName() == null ? "<span class=\"muted\">-</span>" : Html.escape(s.getSetupName()) %></td>
-              <td><%= Html.escape(s.getWeather()) %></td>
+              <td><%= weatherTag(s.getWeather()) %></td>
               <td class="num"><%= s.getLapCount() %></td>
               <td class="num laptime"><%= s.getBestLapFormatted() %></td>
               <td class="right">
@@ -120,6 +130,43 @@
           </tbody>
         </table>
       </div>
+
+      <%-- Best lap per session as bars. Sessions with no laps yet are skipped. --%>
+      <% double fastestRun = -1;
+         for (SessionRow s2 : sessions) {
+             if (s2.getBestLapSec() == null) continue;
+             double v = s2.getBestLapSec().doubleValue();
+             if (fastestRun < 0 || v < fastestRun) fastestRun = v;
+         }
+         if (fastestRun >= 0) {
+             double widest = 0.25;
+             for (SessionRow s2 : sessions) {
+                 if (s2.getBestLapSec() == null) continue;
+                 double g = s2.getBestLapSec().doubleValue() - fastestRun;
+                 if (g > widest) widest = g;
+             } %>
+        <div class="chart">
+          <h3>Best lap of each session</h3>
+          <span class="chart-note">
+            Each bar is the gap to the quickest lap your team has set. Sessions with no laps are left out.
+          </span>
+          <% for (SessionRow s2 : sessions) {
+               if (s2.getBestLapSec() == null) continue;
+               double  delta = s2.getBestLapSec().doubleValue() - fastestRun;
+               boolean best  = delta == 0;
+               long    pct   = Math.round(delta / widest * 100);
+               String  cls   = best ? "is-best" : ""; %>
+            <div class="chart-row <%= cls %>">
+              <span class="chart-label"><%= s2.getSessionDate() %> <%= Html.escape(s2.getSessionType()) %></span>
+              <span class="chart-track">
+                <span class="chart-bar <%= cls %>" style="width: <%= pct %>%"></span>
+              </span>
+              <span class="chart-value"><%= best ? s2.getBestLapFormatted()
+                                                 : String.format("+%.3f", delta) %></span>
+            </div>
+          <% } %>
+        </div>
+      <% } %>
     <% } %>
   </section>
 
@@ -198,13 +245,19 @@
           </div>
           <div class="field">
             <label for="sessionDate">Date</label>
-            <input type="date" id="sessionDate" name="sessionDate" required>
+            <%-- Starts on today, which is the date wanted almost every time. --%>
+            <input type="date" id="sessionDate" name="sessionDate" required
+                   value="<%= java.time.LocalDate.now() %>">
           </div>
 
           <div class="field">
             <label for="weather">Weather</label>
-            <input type="text" id="weather" name="weather" maxlength="50"
-                   placeholder="Clear, Light Rain, Overcast">
+            <select id="weather" name="weather">
+              <option value="">Not recorded</option>
+              <% for (String w : WEATHER_CHOICES) { %>
+                <option value="<%= w %>"><%= w %></option>
+              <% } %>
+            </select>
           </div>
           <div class="field">
             <label for="airTempC">Air temperature (&deg;C)</label>

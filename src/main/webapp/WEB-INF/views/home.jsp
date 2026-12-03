@@ -31,23 +31,23 @@
     int    hour      = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
     String greeting  = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 
-    // Module launcher. Each entry: { code, url, name, description }.
+    // Module launcher. Each entry: { url, name, description }.
     // Filtered by role the same way the filters are.
     List<String[]> modules = new ArrayList<String[]>();
     if (isManager) {
-        modules.add(new String[] { "ROS", "/app/roster", "Team roster", "Drivers, engineers and managers on your team." });
-        modules.add(new String[] { "CAR", "/app/cars",   "Cars",        "Chassis in service or retired." });
-        modules.add(new String[] { "TYR", "/app/tires",  "Tire sets",   "Inventory and heat cycles left per set." });
-        modules.add(new String[] { "EVT", "/app/events", "Events",      "Race weekends and test days." });
+        modules.add(new String[] { "/app/roster",   "Team roster",   "Drivers, engineers and managers on your team." });
+        modules.add(new String[] { "/app/cars",     "Cars",          "Chassis in service or retired." });
+        modules.add(new String[] { "/app/tires",    "Tire sets",     "Inventory and heat cycles left per set." });
+        modules.add(new String[] { "/app/events",   "Events",        "Race weekends and test days." });
     }
     if (isEngineer) {
-        modules.add(new String[] { "SES", "/app/sessions", "Sessions",     "Record sessions, lap times and tire usage." });
-        modules.add(new String[] { "SET", "/app/setups",   "Setup search", "Fastest setup per track, class and weather." });
+        modules.add(new String[] { "/app/sessions", "Sessions",      "Record sessions, lap times and tire usage." });
+        modules.add(new String[] { "/app/setups",   "Setup search",  "Fastest setup per track, class and weather." });
     }
     if (isAdmin) {
-        modules.add(new String[] { "ADM", "/app/admin", "Team approval", "Approve new teams or suspend existing ones." });
+        modules.add(new String[] { "/app/admin",    "Team approval", "Approve new teams or suspend existing ones." });
     }
-    modules.add(new String[] { "PRF", "/app/profile", "Profile", "Your name, phone and password." });
+    modules.add(new String[] { "/app/profile",  "Profile",       "Your name, phone and password." });
 %>
 
 <!DOCTYPE html>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pitwall - Overview</title>
   <link rel="icon" href="<%= ctx %>/images/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="<%= ctx %>/css/style.css">
+  <%@ include file="/WEB-INF/views/fragments/styles.jsp" %>
 </head>
 <body>
 
@@ -69,7 +69,6 @@
 
   <section class="hero">
     <span class="hud"></span>
-    <span class="hud-tag">CAM 01 &middot; Garage</span>
     <span class="eyebrow">Console / <%= Html.escape(role) %></span>
     <h1><%= greeting %>, <%= Html.escape(firstName) %>.</h1>
     <div class="meta">
@@ -82,10 +81,10 @@
   <nav class="modules">
     <% for (int i = 0; i < modules.size(); i++) {
          String[] m = modules.get(i); %>
-      <a class="module" href="<%= ctx %><%= m[1] %>">
-        <span class="code"><%= m[0] %> <span><%= (i + 1) < 10 ? "0" + (i + 1) : String.valueOf(i + 1) %></span></span>
-        <b><%= m[2] %></b>
-        <span class="desc"><%= m[3] %></span>
+      <a class="module" href="<%= ctx %><%= m[0] %>">
+        <span class="code"><%= (i + 1) < 10 ? "0" + (i + 1) : String.valueOf(i + 1) %></span>
+        <b><%= m[1] %></b>
+        <span class="desc"><%= m[2] %></span>
         <span class="open">Open &rarr;</span>
       </a>
     <% } %>

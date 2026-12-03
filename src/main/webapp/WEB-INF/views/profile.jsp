@@ -47,7 +47,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pitwall - My profile</title>
   <link rel="icon" href="<%= ctx %>/images/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="<%= ctx %>/css/style.css">
+  <%@ include file="/WEB-INF/views/fragments/styles.jsp" %>
 </head>
 <body>
 
