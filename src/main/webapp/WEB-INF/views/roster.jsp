@@ -14,60 +14,89 @@
     String ctx = request.getContextPath();
 %>
 
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pitwall - Team roster</title>
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+  <link rel="icon" href="<%= ctx %>/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="<%= ctx %>/css/style.css">
 </head>
 <body>
 
-<div class="panel">
-  <h1>Team roster</h1>
+<jsp:include page="/WEB-INF/views/fragments/nav.jsp">
+  <jsp:param name="active" value="roster"/>
+</jsp:include>
 
-  <p class="nav">
-    <a href="<%= ctx %>/app/home">Home</a>
-    <a href="<%= ctx %>/app/roster">Roster</a>
-    <a href="<%= ctx %>/app/cars">Cars</a>
-    <a href="<%= ctx %>/app/tires">Tire sets</a>
-    <a href="<%= ctx %>/logout">Log out</a>
-  </p>
-</div>
+<main class="page">
 
-<div class="panel">
-  <h2><%= members.size() %> member(s)</h2>
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Manage your team</span>
+      <h1>Team roster</h1>
+      <p class="subtitle">Everyone on your team. Drivers and engineers join with your team's invite code.</p>
+    </div>
+  </div>
 
-  <p>
-    <% if (showInactive) { %>
-      <a href="<%= ctx %>/app/roster">Hide members who left the team</a>
+  <section class="card flush">
+    <div class="card-head">
+      <h2>Members <span class="count"><%= members.size() %></span></h2>
+      <% if (showInactive) { %>
+        <a class="switch on" href="<%= ctx %>/app/roster"><span class="track"></span>Show members who left</a>
+      <% } else { %>
+        <a class="switch" href="<%= ctx %>/app/roster?inactive=1"><span class="track"></span>Show members who left</a>
+      <% } %>
+    </div>
+
+    <% if (members.isEmpty()) { %>
+      <div class="empty"><p>No members to show.</p></div>
     <% } else { %>
-      <a href="<%= ctx %>/app/roster?inactive=1">Show members who left the team</a>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Role</th>
+            <th>Car #</th>
+            <th>Specialty</th>
+            <th>Office phone</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+        <% for (RosterMember m : members) {
+             String r = m.getRole();
+             String rolePill = "Manager".equals(r) ? "pill-accent" : "Engineer".equals(r) ? "pill-blue" : "pill-gray"; %>
+          <tr class="<%= m.isActive() ? "" : "is-dim" %>">
+            <td>
+              <div class="member">
+                <div>
+                  <span class="strong"><%= Html.escape(m.getDisplayName()) %></span>
+                  <span class="sub"><%= Html.escape(m.getEmail()) %></span>
+                </div>
+              </div>
+            </td>
+            <td><span class="pill no-dot <%= rolePill %>"><%= Html.escape(r) %></span></td>
+            <td class="mono"><%= m.getDriverNumber() == null ? "<span class=\"muted\">-</span>" : "#" + m.getDriverNumber() %></td>
+            <td><%= m.getSpecialty() == null ? "<span class=\"muted\">-</span>" : Html.escape(m.getSpecialty()) %></td>
+            <td><%= m.getOfficePhone() == null ? "<span class=\"muted\">-</span>" : Html.escape(m.getOfficePhone()) %></td>
+            <td>
+              <% if (m.isActive()) { %>
+                <span class="pill pill-green">Active</span>
+              <% } else { %>
+                <span class="pill pill-gray">Left team</span>
+              <% } %>
+            </td>
+          </tr>
+        <% } %>
+        </tbody>
+      </table>
+    </div>
     <% } %>
-  </p>
+  </section>
 
-  <table>
-    <tr>
-      <th>Name</th>
-      <th>Email</th>
-      <th>Role</th>
-      <th>Car #</th>
-      <th>Specialty</th>
-      <th>Office phone</th>
-      <th>Status</th>
-    </tr>
-
-    <% for (RosterMember m : members) { %>
-      <tr>
-        <td><%= Html.escape(m.getDisplayName()) %></td>
-        <td><%= Html.escape(m.getEmail()) %></td>
-        <td><%= Html.escape(m.getRole()) %></td>
-        <td><%= m.getDriverNumber() == null ? "" : m.getDriverNumber().toString() %></td>
-        <td><%= Html.escape(m.getSpecialty()) %></td>
-        <td><%= Html.escape(m.getOfficePhone()) %></td>
-        <td><%= m.isActive() ? "Active" : "Left team" %></td>
-      </tr>
-    <% } %>
-  </table>
-</div>
+</main>
 
 </body>
 </html>

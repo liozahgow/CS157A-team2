@@ -17,124 +17,162 @@
     String  ctx            = request.getContextPath();
 %>
 
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pitwall - Tire sets</title>
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+  <link rel="icon" href="<%= ctx %>/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="<%= ctx %>/css/style.css">
 </head>
 <body>
 
-<div class="panel">
-  <h1>Tire sets</h1>
+<jsp:include page="/WEB-INF/views/fragments/nav.jsp">
+  <jsp:param name="active" value="tires"/>
+</jsp:include>
 
-  <p class="nav">
-    <a href="<%= ctx %>/app/home">Home</a>
-    <a href="<%= ctx %>/app/roster">Roster</a>
-    <a href="<%= ctx %>/app/cars">Cars</a>
-    <a href="<%= ctx %>/app/tires">Tire sets</a>
-    <a href="<%= ctx %>/logout">Log out</a>
-  </p>
-</div>
+<main class="page">
 
-<div class="panel">
-  <h2><%= sets.size() %> set(s)</h2>
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Manage your team</span>
+      <h1>Tire sets</h1>
+      <p class="subtitle">Each session a set runs counts as one heat cycle. A set is retired automatically when it hits its limit.</p>
+    </div>
+  </div>
 
   <% if (error != null) { %>
-    <p class="error"><%= Html.escape(error) %></p>
+    <div class="alert alert-error"><%= Html.escape(error) %></div>
   <% } else if (added != null) { %>
-    <p class="hint">Added as set number <%= Html.escape(added) %>.</p>
+    <div class="alert alert-success">Added as set number <%= Html.escape(added) %>.</div>
   <% } %>
 
-  <p>
-    <% if (includeRetired) { %>
-      <a href="<%= ctx %>/app/tires">Hide retired sets</a>
-    <% } else { %>
-      <a href="<%= ctx %>/app/tires?retired=1">Show retired sets</a>
-    <% } %>
-  </p>
+  <div class="stack">
 
-  <% if (sets.isEmpty()) { %>
-    <p class="hint">No tire sets yet. Add the first one below.</p>
-  <% } else { %>
-    <table>
-      <tr>
-        <th>Set no</th>
-        <th>Compound</th>
-        <th>Size</th>
-        <th>Received</th>
-        <th>Heat cycles</th>
-        <th>Remaining</th>
-        <th>Status</th>
-        <th></th>
-      </tr>
+    <section class="card flush">
+      <div class="card-head">
+        <h2>Inventory <span class="count"><%= sets.size() %></span></h2>
+        <% if (includeRetired) { %>
+          <a class="switch on" href="<%= ctx %>/app/tires"><span class="track"></span>Show retired sets</a>
+        <% } else { %>
+          <a class="switch" href="<%= ctx %>/app/tires?retired=1"><span class="track"></span>Show retired sets</a>
+        <% } %>
+      </div>
 
-      <% for (TireSet t : sets) { %>
-        <tr>
-          <td><%= t.getSetNo() %></td>
-          <td><%= Html.escape(t.getCompound()) %></td>
-          <td><%= Html.escape(t.getTireSize()) %></td>
-          <td><%= t.getReceivedDate() == null ? "" : t.getReceivedDate().toString() %></td>
-          <td><%= t.getHeatCycles() %> / <%= t.getMaxHeatCycles() %></td>
-          <td>
-            <%= t.getRemainingCycles() %>
-            <% if (t.isNearLimit()) { %>
-              <span class="error">&nbsp;one cycle left</span>
+      <% if (sets.isEmpty()) { %>
+        <div class="empty">
+          <b class="empty-title">No tire sets yet</b>
+          <p>Add the first one with the form.</p>
+        </div>
+      <% } else { %>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Set</th>
+                <th>Compound</th>
+                <th>Size</th>
+                <th>Received</th>
+                <th>Heat cycles</th>
+                <th class="num">Left</th>
+                <th>Status</th>
+                <th class="right"></th>
+              </tr>
+            </thead>
+            <tbody>
+            <% for (TireSet t : sets) {
+                 boolean retired = "Retired".equals(t.getStatus());
+                 int max  = t.getMaxHeatCycles();
+                 int used = t.getHeatCycles();
+                 int pct  = max <= 0 ? 0 : Math.min(100, used * 100 / max);
+                 String fill = t.getRemainingCycles() <= 0 ? "full" : t.isNearLimit() ? "warn" : "";
+                 String compound = t.getCompound() == null ? "" : t.getCompound().toLowerCase(); %>
+              <tr class="<%= retired ? "is-dim" : "" %>">
+                <td class="strong mono">#<%= t.getSetNo() %></td>
+                <td><span class="compound <%= Html.escape(compound) %>"><%= Html.escape(t.getCompound()) %></span></td>
+                <td class="mono"><%= Html.escape(t.getTireSize()) %></td>
+                <td class="muted mono"><%= t.getReceivedDate() == null ? "-" : t.getReceivedDate().toString() %></td>
+                <td>
+                  <div class="meter">
+                    <div class="bar"><div class="fill <%= fill %>" style="width: <%= pct %>%"></div></div>
+                    <span class="val"><%= used %> / <%= max %></span>
+                  </div>
+                </td>
+                <td class="num">
+                  <% if (t.isNearLimit()) { %>
+                    <span class="pill pill-amber no-dot"><%= t.getRemainingCycles() %> left</span>
+                  <% } else { %>
+                    <%= t.getRemainingCycles() %>
+                  <% } %>
+                </td>
+                <td>
+                  <% String st = t.getStatus();
+                     String pill = retired ? "pill-gray" : "New".equals(st) ? "pill-blue" : "pill-green"; %>
+                  <span class="pill <%= pill %>"><%= Html.escape(st) %></span>
+                </td>
+                <td class="right">
+                  <form method="post" action="<%= ctx %>/app/tires" class="inline-form">
+                    <input type="hidden" name="setNo" value="<%= t.getSetNo() %>">
+                    <input type="hidden" name="action" value="<%= retired ? "reactivate" : "retire" %>">
+                    <% if (retired) { %>
+                      <button type="submit" class="btn btn-success btn-sm">Put back in use</button>
+                    <% } else { %>
+                      <button type="submit" class="btn btn-danger btn-sm">Retire</button>
+                    <% } %>
+                  </form>
+                </td>
+              </tr>
             <% } %>
-          </td>
-          <td><%= Html.escape(t.getStatus()) %></td>
-          <td>
-            <form method="post" action="<%= ctx %>/app/tires">
-              <input type="hidden" name="setNo" value="<%= t.getSetNo() %>">
-              <% boolean retired = "Retired".equals(t.getStatus()); %>
-              <input type="hidden" name="action" value="<%= retired ? "reactivate" : "retire" %>">
-              <button type="submit"><%= retired ? "Put back in use" : "Retire" %></button>
-            </form>
-          </td>
-        </tr>
+            </tbody>
+          </table>
+        </div>
       <% } %>
-    </table>
-  <% } %>
-</div>
+    </section>
 
-<div class="panel">
-  <h2>Add a tire set</h2>
+    <section class="card invert">
+      <div class="card-head">
+        <div>
+          <h2>Add a tire set</h2>
+          <p class="sub">
+            The set number is assigned automatically: a team numbers its own sets
+            from 1 upwards. A new set starts at zero heat cycles.
+          </p>
+        </div>
+      </div>
 
-  <form method="post" action="<%= ctx %>/app/tires">
-    <p>
-      <label for="compound">Compound</label><br>
-      <select id="compound" name="compound" required>
-        <option value="">-- choose --</option>
-        <option value="Soft">Soft</option>
-        <option value="Medium">Medium</option>
-        <option value="Hard">Hard</option>
-        <option value="Wet">Wet</option>
-      </select>
-    </p>
-    <p>
-      <label for="tireSize">Size</label><br>
-      <input type="text" id="tireSize" name="tireSize" size="24" maxlength="50"
-             placeholder="205/50R15">
-    </p>
-    <p>
-      <label for="receivedDate">Received date</label><br>
-      <input type="date" id="receivedDate" name="receivedDate">
-    </p>
-    <p>
-      <label for="maxHeatCycles">Maximum heat cycles</label><br>
-      <input type="number" id="maxHeatCycles" name="maxHeatCycles"
-             min="1" max="99" value="8" required>
-    </p>
-    <p>
-      <button type="submit">Add tire set</button>
-    </p>
-  </form>
+      <form method="post" action="<%= ctx %>/app/tires" class="filter-bar five">
+        <div class="field">
+          <label for="compound">Compound</label>
+          <select id="compound" name="compound" required>
+            <option value="">Choose a compound</option>
+            <option value="Soft">Soft</option>
+            <option value="Medium">Medium</option>
+            <option value="Hard">Hard</option>
+            <option value="Wet">Wet</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tireSize">Size <span class="optional">(optional)</span></label>
+          <input type="text" id="tireSize" name="tireSize" maxlength="50"
+                 placeholder="205/50R15">
+        </div>
+        <div class="field">
+          <label for="receivedDate">Received</label>
+          <input type="date" id="receivedDate" name="receivedDate">
+        </div>
+        <div class="field">
+          <label for="maxHeatCycles">Max heat cycles</label>
+          <input type="number" id="maxHeatCycles" name="maxHeatCycles"
+                 min="1" max="99" value="8" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Add tire set</button>
+      </form>
+    </section>
 
-  <p class="hint">
-    The set number is assigned automatically: a team numbers its own sets from
-    1 upwards, and the number only has to be unique inside the team.
-    A new set starts at zero heat cycles.
-  </p>
-</div>
+  </div>
+
+</main>
 
 </body>
 </html>
