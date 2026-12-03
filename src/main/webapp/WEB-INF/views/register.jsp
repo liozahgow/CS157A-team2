@@ -13,6 +13,7 @@
 
 <%
     String error = (String) request.getAttribute("error");
+    String ctx   = request.getContextPath();
 
     // Empty on a first visit; whatever was submitted after a failed POST.
     String role = request.getParameter("role");
@@ -21,79 +22,123 @@
     }
 %>
 
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pitwall - Create an account</title>
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+  <link rel="icon" href="<%= ctx %>/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="<%= ctx %>/css/style.css">
 </head>
 <body>
 
-<div class="panel">
-  <h1>Create an account</h1>
+<div class="auth">
 
-  <% if (error != null) { %>
-      <p class="error"><%= Html.escape(error) %></p>
-  <% } %>
+  <aside class="auth-visual">
+    <span class="hud"></span>
+    <div class="auth-top">
+      <a class="brand" href="<%= ctx %>/index.jsp">Pitwall</a>
+      <span>Race ops console &nbsp;/&nbsp; CS157A Team 2</span>
+    </div>
 
-  <form method="post" action="${pageContext.request.contextPath}/register">
-    <p>
-      <label for="displayName">Display name</label><br>
-      <input type="text" id="displayName" name="displayName" size="34" maxlength="100" required
-             value="<%= Html.escape(request.getParameter("displayName")) %>">
-    </p>
-    <p>
-      <label for="email">Email</label><br>
-      <input type="email" id="email" name="email" size="34" maxlength="255" required
-             value="<%= Html.escape(request.getParameter("email")) %>">
-    </p>
-    <p>
-      <label for="password">Password (at least 8 characters)</label><br>
-      <%-- Never refilled: the password is not sent back to the browser. --%>
-      <input type="password" id="password" name="password" size="34" minlength="8" required>
-    </p>
-    <p>
-      <label for="phone">Phone (optional)</label><br>
-      <input type="text" id="phone" name="phone" size="34" maxlength="20"
-             value="<%= Html.escape(request.getParameter("phone")) %>">
-    </p>
+    <div>
+      <div class="readout">
+        <span><b>SYS</b>Pitwall race operations</span>
+        <span><b>JOIN</b>Drivers + engineers: invite code</span>
+        <span><b>NEW</b>Managers: register a team</span>
+      </div>
+      <h1 class="auth-headline">New crew member?<br><em>Get on the system.</em></h1>
+    </div>
+  </aside>
 
-    <p>
-      <label for="role">I am a</label><br>
-      <select id="role" name="role">
-        <option value="Driver"   <%= "Driver".equals(role)   ? "selected" : "" %>>Driver</option>
-        <option value="Engineer" <%= "Engineer".equals(role) ? "selected" : "" %>>Race Engineer</option>
-        <option value="Manager"  <%= "Manager".equals(role)  ? "selected" : "" %>>Team Manager</option>
-      </select>
-    </p>
+  <main class="auth-panel">
+    <div class="auth-form">
+      <span class="eyebrow">New account</span>
+      <h1>Create an account</h1>
+      <p class="subtitle">It takes less than a minute.</p>
 
-    <%-- Drivers and engineers join an existing team. --%>
-    <p id="joinTeam">
-      <label for="inviteCode">Team invite code (drivers and engineers)</label><br>
-      <input type="text" id="inviteCode" name="inviteCode" size="34" maxlength="8"
-             value="<%= Html.escape(request.getParameter("inviteCode")) %>">
-    </p>
+      <% if (error != null) { %>
+        <div class="alert alert-error"><%= Html.escape(error) %></div>
+      <% } %>
 
-    <p id="carNumber">
-      <label for="driverNumber">Car number (drivers only, 0-999)</label><br>
-      <input type="number" id="driverNumber" name="driverNumber" min="0" max="999"
-             value="<%= Html.escape(request.getParameter("driverNumber")) %>">
-    </p>
+      <form method="post" action="<%= ctx %>/register">
 
-    <%-- Managers create a new team, which an administrator must approve. --%>
-    <p id="newTeam">
-      <label for="teamName">New team name (managers)</label><br>
-      <input type="text" id="teamName" name="teamName" size="34" maxlength="100"
-             value="<%= Html.escape(request.getParameter("teamName")) %>">
-    </p>
+        <div class="field">
+          <span class="label">I am a</span>
+          <div class="segmented" id="role">
+            <input type="radio" id="roleDriver" name="role" value="Driver" <%= "Driver".equals(role) ? "checked" : "" %>>
+            <label for="roleDriver">
+              Driver
+            </label>
+            <input type="radio" id="roleEngineer" name="role" value="Engineer" <%= "Engineer".equals(role) ? "checked" : "" %>>
+            <label for="roleEngineer">
+              Race Engineer
+            </label>
+            <input type="radio" id="roleManager" name="role" value="Manager" <%= "Manager".equals(role) ? "checked" : "" %>>
+            <label for="roleManager">
+              Team Manager
+            </label>
+          </div>
+        </div>
 
-    <p>
-      <button type="submit">Create account</button>
-    </p>
-  </form>
+        <div class="field">
+          <label for="displayName">Display name</label>
+          <input type="text" id="displayName" name="displayName" maxlength="100" required
+                 placeholder="Alex Rivera"
+                 value="<%= Html.escape(request.getParameter("displayName")) %>">
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" maxlength="255" required autocomplete="email"
+                 placeholder="you@team.com"
+                 value="<%= Html.escape(request.getParameter("email")) %>">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <%-- Never refilled: the password is not sent back to the browser. --%>
+          <input type="password" id="password" name="password" minlength="8" required
+                 autocomplete="new-password" placeholder="At least 8 characters">
+        </div>
+        <div class="field">
+          <label for="phone">Phone <span class="optional">(optional)</span></label>
+          <input type="text" id="phone" name="phone" maxlength="20"
+                 value="<%= Html.escape(request.getParameter("phone")) %>">
+        </div>
 
-  <p class="hint">
-    Already have an account? <a href="${pageContext.request.contextPath}/index.jsp">Log in</a>
-  </p>
+        <%-- Drivers and engineers join an existing team. --%>
+        <div class="field" id="joinTeam">
+          <label for="inviteCode">Team invite code</label>
+          <input type="text" id="inviteCode" name="inviteCode" maxlength="8"
+                 placeholder="Ask your team manager"
+                 value="<%= Html.escape(request.getParameter("inviteCode")) %>">
+        </div>
+
+        <div class="field" id="carNumber">
+          <label for="driverNumber">Car number</label>
+          <input type="number" id="driverNumber" name="driverNumber" min="0" max="999"
+                 placeholder="0 - 999"
+                 value="<%= Html.escape(request.getParameter("driverNumber")) %>">
+        </div>
+
+        <%-- Managers create a new team, which an administrator must approve. --%>
+        <div class="field" id="newTeam">
+          <label for="teamName">New team name</label>
+          <input type="text" id="teamName" name="teamName" maxlength="100"
+                 placeholder="Apex Racing"
+                 value="<%= Html.escape(request.getParameter("teamName")) %>">
+          <span class="help">An administrator approves new teams before they can be used.</span>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Create account</button>
+      </form>
+
+      <p class="switch-auth">
+        Already have an account? <a href="<%= ctx %>/index.jsp">Log in</a>
+      </p>
+    </div>
+  </main>
+
 </div>
 
 <%--
@@ -102,12 +147,16 @@
 --%>
 <script>
   function showRoleFields() {
-    var role = document.getElementById("role").value;
+    var checked = document.querySelector('input[name="role"]:checked');
+    var role = checked ? checked.value : "Driver";
     document.getElementById("joinTeam").style.display  = role === "Manager" ? "none" : "";
     document.getElementById("carNumber").style.display = role === "Driver"  ? "" : "none";
     document.getElementById("newTeam").style.display   = role === "Manager" ? "" : "none";
   }
-  document.getElementById("role").addEventListener("change", showRoleFields);
+  var radios = document.querySelectorAll('input[name="role"]');
+  for (var i = 0; i < radios.length; i++) {
+    radios[i].addEventListener("change", showRoleFields);
+  }
   showRoleFields();
 </script>
 

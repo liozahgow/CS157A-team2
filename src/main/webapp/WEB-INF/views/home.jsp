@@ -10,7 +10,8 @@
       TeamServlet  sets the "teams" list      -> the table is shown
 --%>
 <%@ page contentType="text/html; charset=UTF-8" %>
-<%@ page import="java.util.List, cs157a.model.Team, cs157a.model.User, cs157a.util.Html" %>
+<%@ page import="java.util.List, java.util.ArrayList, java.util.Calendar,
+                 cs157a.model.Team, cs157a.model.User, cs157a.util.Html" %>
 
 <%
     // The user object was put into the session by LoginServlet.
@@ -19,108 +20,144 @@
     // Put there by TeamServlet. Null when HomeServlet rendered this page.
     @SuppressWarnings("unchecked")
     List<Team> teams = (List<Team>) request.getAttribute("teams");
+
+    String  ctx        = request.getContextPath();
+    String  role       = user.getRole();
+    boolean isManager  = "Manager".equals(role);
+    boolean isEngineer = "Engineer".equals(role) || isManager;
+    boolean isAdmin    = "Admin".equals(role);
+
+    String firstName = user.getDisplayName() == null ? "" : user.getDisplayName().trim().split("\\s+")[0];
+    int    hour      = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+    String greeting  = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+
+    // Module launcher. Each entry: { code, url, name, description }.
+    // Filtered by role the same way the filters are.
+    List<String[]> modules = new ArrayList<String[]>();
+    if (isManager) {
+        modules.add(new String[] { "ROS", "/app/roster", "Team roster", "Drivers, engineers and managers on your team." });
+        modules.add(new String[] { "CAR", "/app/cars",   "Cars",        "Chassis in service or retired." });
+        modules.add(new String[] { "TYR", "/app/tires",  "Tire sets",   "Inventory and heat cycles left per set." });
+        modules.add(new String[] { "EVT", "/app/events", "Events",      "Race weekends and test days." });
+    }
+    if (isEngineer) {
+        modules.add(new String[] { "SES", "/app/sessions", "Sessions",     "Record sessions, lap times and tire usage." });
+        modules.add(new String[] { "SET", "/app/setups",   "Setup search", "Fastest setup per track, class and weather." });
+    }
+    if (isAdmin) {
+        modules.add(new String[] { "ADM", "/app/admin", "Team approval", "Approve new teams or suspend existing ones." });
+    }
+    modules.add(new String[] { "PRF", "/app/profile", "Profile", "Your name, phone and password." });
 %>
 
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <title>Pitwall - Home</title>
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pitwall - Overview</title>
+  <link rel="icon" href="<%= ctx %>/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="<%= ctx %>/css/style.css">
 </head>
 <body>
 
-<div class="panel">
-  <h1>Pitwall</h1>
+<jsp:include page="/WEB-INF/views/fragments/nav.jsp">
+  <jsp:param name="active" value="home"/>
+</jsp:include>
 
-  <p>
-    Signed in as <%= Html.escape(user.getDisplayName()) %>
-    (<%= Html.escape(user.getEmail()) %>) - role: <%= Html.escape(user.getRole()) %>
-    &nbsp;|&nbsp;
-    <a href="${pageContext.request.contextPath}/app/profile">My profile</a>
-    &nbsp;|&nbsp;
-    <a href="${pageContext.request.contextPath}/logout">Log out</a>
-  </p>
+<main class="page">
 
-  <%-- The button is a plain GET form, so the result has its own URL. --%>
-  <form method="get" action="${pageContext.request.contextPath}/app/teams">
-    <button type="submit">List all racing teams</button>
-  </form>
-</div>
+  <section class="hero">
+    <span class="hud"></span>
+    <span class="hud-tag">CAM 01 &middot; Garage</span>
+    <span class="eyebrow">Console / <%= Html.escape(role) %></span>
+    <h1><%= greeting %>, <%= Html.escape(firstName) %>.</h1>
+    <div class="meta">
+      <span><b>User</b><%= Html.escape(user.getDisplayName()) %></span>
+      <span><b>Login</b><%= Html.escape(user.getEmail()) %></span>
+      <span><b>Access</b><%= modules.size() %> modules</span>
+    </div>
+  </section>
 
-
-  <%-- Manager pages (FR3, FR4, FR5). ManagerFilter blocks everyone else anyway. --%>
-  <% if ("Manager".equals(user.getRole())) { %>
-  <p>
-    Manage your team:
-    <a href="${pageContext.request.contextPath}/app/roster">Team roster</a>
-    &nbsp;|&nbsp;
-    <a href="${pageContext.request.contextPath}/app/cars">Cars</a>
-    &nbsp;|&nbsp;
-    <a href="${pageContext.request.contextPath}/app/tires">Tire sets</a>
-    &nbsp;|&nbsp;
-    <a href="${pageContext.request.contextPath}/app/events">Events</a>
-  </p>
-  <% } %>
-
-  <%-- Engineering pages (FR6, FR7, FR8, FR9). A manager may use them too. --%>
-  <% if ("Engineer".equals(user.getRole()) || "Manager".equals(user.getRole())) { %>
-  <p>
-    Engineering:
-    <a href="${pageContext.request.contextPath}/app/sessions">Sessions, laps and tires</a>
-    &nbsp;|&nbsp;
-    <a href="${pageContext.request.contextPath}/app/setups">Best setup search</a>
-  </p>
-  <% } %>
-
-  <%-- Administrator page (FR10). --%>
-  <% if ("Admin".equals(user.getRole())) { %>
-  <p>
-    Administration:
-    <a href="${pageContext.request.contextPath}/app/admin">Team approval</a>
-  </p>
-  <% } %>
-
-
-<%-- ------------------------------ result area ------------------------------ --%>
-<div class="panel">
-  <h2>Result</h2>
-
-<% if (teams == null) { %>
-
-  <p class="hint">Press the button above to load the teams table.</p>
-
-<% } else if (teams.isEmpty()) { %>
-
-  <p class="hint">The teams table is empty. Did you run db/02_seed.sql?</p>
-
-<% } else { %>
-
-  <p class="hint"><%= teams.size() %> row(s) from the <code>teams</code> table.</p>
-
-  <table>
-    <tr>
-      <th>team_id</th>
-      <th>team_name</th>
-      <th>series</th>
-      <th>invite_code</th>
-      <th>status</th>
-      <th>created_at</th>
-    </tr>
-
-    <%-- One <tr> per Team object handed over by TeamServlet. --%>
-    <% for (Team t : teams) { %>
-      <tr>
-        <td><%= t.getTeamId() %></td>
-        <td><%= Html.escape(t.getTeamName()) %></td>
-        <td><%= Html.escape(t.getSeries()) %></td>
-        <td><%= t.getInviteCode() %></td>
-        <td><%= t.getStatus() %></td>
-        <td><%= t.getCreatedAt() %></td>
-      </tr>
+  <nav class="modules">
+    <% for (int i = 0; i < modules.size(); i++) {
+         String[] m = modules.get(i); %>
+      <a class="module" href="<%= ctx %><%= m[1] %>">
+        <span class="code"><%= m[0] %> <span><%= (i + 1) < 10 ? "0" + (i + 1) : String.valueOf(i + 1) %></span></span>
+        <b><%= m[2] %></b>
+        <span class="desc"><%= m[3] %></span>
+        <span class="open">Open &rarr;</span>
+      </a>
     <% } %>
-  </table>
+  </nav>
 
-<% } %>
-</div>
+
+  <%-- ---------------------------- racing teams ---------------------------- --%>
+  <section class="card flush">
+    <div class="card-head">
+      <div>
+        <h2>Racing teams
+          <% if (teams != null) { %><span class="count"><%= teams.size() %></span><% } %>
+        </h2>
+        <p class="sub">Every row in the <code>teams</code> table.</p>
+      </div>
+      <%-- The button is a plain GET form, so the result has its own URL. --%>
+      <form method="get" action="<%= ctx %>/app/teams" class="inline-form">
+        <button type="submit" class="btn <%= teams == null ? "btn-primary" : "btn-secondary btn-sm" %>">
+          <%= teams == null ? "List all racing teams" : "Refresh" %>
+        </button>
+      </form>
+    </div>
+
+  <% if (teams == null) { %>
+
+    <div class="empty">
+      <p>Press <b>List all racing teams</b> to load the teams table.</p>
+    </div>
+
+  <% } else if (teams.isEmpty()) { %>
+
+    <div class="empty">
+      <b class="empty-title">The teams table is empty</b>
+      <p>Did you run db/02_seed.sql?</p>
+    </div>
+
+  <% } else { %>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="num">ID</th>
+            <th>Team</th>
+            <th>Series</th>
+            <th>Invite code</th>
+            <th>Status</th>
+            <th>Created</th>
+          </tr>
+        </thead>
+        <tbody>
+        <%-- One <tr> per Team object handed over by TeamServlet. --%>
+        <% for (Team t : teams) {
+             String st = t.getStatus();
+             String pill = "Approved".equals(st) ? "pill-green" : "Pending".equals(st) ? "pill-amber" : "pill-red"; %>
+          <tr>
+            <td class="num muted mono"><%= t.getTeamId() %></td>
+            <td class="strong"><%= Html.escape(t.getTeamName()) %></td>
+            <td><%= Html.escape(t.getSeries()) %></td>
+            <td><span class="tag"><%= Html.escape(t.getInviteCode()) %></span></td>
+            <td><span class="pill <%= pill %>"><%= Html.escape(st) %></span></td>
+            <td class="muted mono"><%= t.getCreatedAt() %></td>
+          </tr>
+        <% } %>
+        </tbody>
+      </table>
+    </div>
+
+  <% } %>
+  </section>
+
+</main>
 
 </body>
 </html>
