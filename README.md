@@ -110,7 +110,7 @@ Every one of these has actually happened to us.
 | `Cannot find /myConfig.json on the classpath` | Step 4 not done, or the file is in the wrong folder. It belongs in `src/main/java/`, next to `myConfig.example.json`. |
 | `Table 'pitwall.teams' doesn't exist` | Step 5 not done. Run `db/01_schema.sql`, then `db/02_seed.sql`. |
 | `Access denied for user ... ` | Wrong MySQL user or password in `myConfig.json`. |
-| The background image or the CSS does not load | Tomcat is serving a stale copy. Servers view → right-click the server → `Clean...`, then `Clean Tomcat Work Directory...`, then `Start`. Hard-refresh the browser with Ctrl+F5. |
+| The page looks unstyled, or a CSS change has no effect | Almost always the browser reusing an old stylesheet, not the server. Every page links the stylesheet through `fragments/styles.jsp`, which appends `?v=` plus the file's timestamp, so a changed file is fetched again on its own. If it still looks wrong, Tomcat is serving a stale copy: Servers view → right-click the server → `Clean...`, then `Clean Tomcat Work Directory...`, then `Start`, and hard-refresh with Ctrl+Shift+R. |
 | A source change has no effect | Three different refreshes exist and they do different things. **F5** makes Eclipse re-read the disk, `Project` → `Clean...` recompiles the classes, and the server's `Clean...` re-deploys to Tomcat. After editing files outside Eclipse you need all three. |
 | `cannot find symbol: MyConfig`, but only inside a JSP | A JSP cannot import a class from the default package. Every class we write lives in a `cs157a.*` package for this reason. |
 | `import` inside a `<% %>` block does not compile | Scriptlet code ends up inside a method, and Java has no method-level imports. Use `<%@ page import="..." %>` at the top of the file. |
@@ -124,9 +124,10 @@ your-project-root-dir/
 ├── db/                  ★ SQL scripts (DDL and DML) that WE must write ourselves.
 │   ├── 01_schema.sql         ★ DDL. Feed straight into Workbench to create the database and tables.
 │   ├── 02_seed.sql           ★ INSERT statements: fake rows for testing. Everyone uses the same data.
-│   └── README.md             ★ How to use the files in db/. Our ER diagram can go here later.
+│   └── README.md             ★ How to use the files in db/ and the naming conventions.
 │
-├── references/          ★ Project proposal and functional requirements PDFs.
+├── references/          ★ Project proposal, functional requirements and the design report,
+│                        plus the ER diagram (Pitwall_ERD.drawio and .png).
 │
 ├── src/main/java/cs157a/
 │   ├── util/            ★ Shared helpers. Nothing here runs a business query, though opening a
@@ -141,14 +142,20 @@ your-project-root-dir/
 │   │                      A single statement goes straight in the DAO.
 │   └── web/
 │       ├── filter/      ★ AuthFilter blocks any /app/ URL when nobody is logged in.
+│       │                  ManagerFilter, EngineerFilter and AdminFilter then block the pages
+│       │                  that do not belong to the signed-in role, answering 403.
 │       └── *Servlet     ★ Flow control: read the request, pick the query, call the DAO, put the
 │                          result in the request, forward to a JSP. No SQL, no HTML.
 │
 └── src/main/webapp/     ★ Everything the browser deals with.
     ├── WEB-INF/views/   ★ Our JSPs. The browser CANNOT open these directly, so every page has
     │                      to come through a servlet, and therefore through AuthFilter.
+    │   └── fragments/   ★ Pieces shared by several pages: nav.jsp is the left rail and the
+    │                      status bar, styles.jsp is the stylesheet link, weather.jsp turns a
+    │                      weather value into text with a small icon.
     ├── css/ images/     ★ Static resources, public on purpose.
-    └── index.jsp        ★ The only public page: the login form.
+    └── index.jsp        ★ The only JSP outside WEB-INF: the login form. The sign-up page is
+                           public too, but it is reached at /register through RegisterServlet.
 ```
 
 ### How one request flows
@@ -217,24 +224,44 @@ use `cs157a.util.Db.get()` instead of building the URL yourself.
 
 ## 5. Status
 
-**Done**
+All ten functional requirements are built and working end to end.
 
-- `teams` and `users` tables, linked by a foreign key
-- Login and logout, PBKDF2 password hashing, session handling
-- `AuthFilter` guarding every `/app/` URL
-- One full vertical slice to copy for the other tables:
-  schema → seed → model → DAO → servlet → JSP
-- FR1, account registration and login
-- FR2, change account information
+> **About the numbering.** The proposal
+> (`references/02 - ... Functional Requirements Document.pdf`) listed thirteen
+> requirements. The DB Model and Design Report
+> (`references/04 - ... DB Model and DB Design Report`) narrowed the project to
+> the ten below and renumbered them, so one feature can carry two numbers across
+> the two documents — best-setup search is FR-10 in the proposal and **FR9**
+> here. This README follows the design report, which is what we built against.
 
-**Next**
+| FR | What it does | Where to see it | Who can use it |
+|---|---|---|---|
+| 1 | Account registration and login | `/register`, `/index.jsp` | Everyone |
+| 2 | Profile and password management | `/app/profile` | Everyone |
+| 3 | View team roster | `/app/roster` | Manager |
+| 4 | Manage cars and tire sets | `/app/cars`, `/app/tires` | Manager |
+| 5 | Plan events | `/app/events` | Manager |
+| 6 | Create a session and choose a setup | `/app/sessions` | Engineer, Manager |
+| 7 | Record tire usage and heat cycles | `/app/session?sessionId=` | Engineer, Manager |
+| 8 | Enter lap times | `/app/session?sessionId=` | Engineer, Manager |
+| 9 | Best-setup search | `/app/setups` | Engineer, Manager |
+| 10 | Team approval | `/app/admin` | Admin |
 
-- The remaining 8 tables: `cars`, `tracks`, `events`, `sessions`,
-  `setup_sheets`, `tire_sets`, `session_tire_usages`, `laps`
-- Roster management (FR-3)
-- `RoleFilter`, so a Driver cannot open Engineer-only pages
-- FR-10 best-setup search — the multi-table JOIN, and the most important query
-  in the whole project
+**Also built**
+
+- All thirteen tables, including the ISA specialization on `users`
+  (`drivers`, `race_engineers`, `team_managers`), the weak entities `tire_sets`
+  and `laps`, and the `session_tire_usages` junction table.
+- Role-based access control. `AuthFilter` guards every `/app/` URL, and
+  `ManagerFilter`, `EngineerFilter` and `AdminFilter` guard the pages belonging
+  to each role. A Driver who types an Engineer URL gets a 403, not a redirect.
+- Every query that reads team data carries a `teamId` in its `WHERE` clause, so
+  one team can never read another team's rows.
+- Bar charts under the lap, session and setup tables. They plot the gap to the
+  fastest lap rather than the lap time, because bars drawn from zero would all
+  look the same.
+- The ER diagram lives in `references/Pitwall_ERD.drawio` (editable) and
+  `references/Pitwall_ERD.png`.
 
 ### Legacy files, ignore them
 
