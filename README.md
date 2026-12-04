@@ -272,6 +272,15 @@ All ten functional requirements are built and working end to end.
   `RANK() OVER (PARTITION BY track_id ...)` in `DriverDashboardDAO`), the
   team's upcoming events, and can write feedback on their own sessions only.
   Setup names are never shown to drivers.
+- **Setup comparison** at `/app/setup-compare?a=&b=`, for engineers and
+  managers. Shows which settings changed between two setups (B minus A) and
+  the lap times each produced per track and weather, pivoted in one query
+  with conditional aggregation in `SetupCompareDAO`. Setup search results
+  link to it with "Compare with P1".
+- **Roster actions**: a manager can deactivate or reactivate a team member
+  from `/app/roster` (soft delete, `active = 0`). A manager cannot deactivate
+  themselves or anyone on another team. `AuthFilter` re-checks `active` on
+  every request, so a deactivated member is signed out at once.
 - The ER diagram lives in `references/Pitwall_ERD.drawio` (editable) and
   `references/Pitwall_ERD.png`.
 

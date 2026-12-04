@@ -46,6 +46,32 @@ public class CarSetupDAO {
         return setups;
     }
 
+    /**
+     * One setup, but only if its car belongs to this team. Returns null
+     * otherwise, so typing another team's setup id into the address bar of
+     * the comparison page finds nothing.
+     */
+    public CarSetup findByIdForTeam(int setupId, int teamId) throws SQLException {
+
+        String sql = "SELECT cs.setup_id, cs.car_id, c.chassis_no, cs.setup_name, "
+                   + "       cs.front_wing_angle, cs.rear_wing_angle, cs.ride_height_mm, "
+                   + "       cs.tire_pressure_psi, cs.spring_rate, cs.notes "
+                   + "FROM car_setups cs "
+                   + "JOIN cars c ON cs.car_id = c.car_id "
+                   + "WHERE cs.setup_id = ? AND c.team_id = ?";
+
+        try (Connection con = Db.get();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, setupId);
+            ps.setInt(2, teamId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? mapRow(rs) : null;
+            }
+        }
+    }
+
     /** Saves a new setup for one car (FR6 lets the engineer write one down). */
     public void insert(CarSetup setup) throws SQLException {
 

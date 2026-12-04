@@ -11,7 +11,10 @@
     @SuppressWarnings("unchecked")
     List<RosterMember> members = (List<RosterMember>) request.getAttribute("members");
 
-    String ctx = request.getContextPath();
+    String ctx    = request.getContextPath();
+    String notice = (String) request.getAttribute("notice");
+    String error  = (String) request.getAttribute("error");
+    int    myId   = ((cs157a.model.User) session.getAttribute("user")).getUserId();
 %>
 
 <!DOCTYPE html>
@@ -35,9 +38,19 @@
     <div>
       <span class="eyebrow">Manage your team</span>
       <h1>Team roster</h1>
-      <p class="subtitle">Everyone on your team. Drivers and engineers join with your team's invite code.</p>
+      <p class="subtitle">
+        Everyone on your team. Drivers and engineers join with your team's invite code.
+        Deactivating a member stops them logging in but keeps all their sessions and laps.
+      </p>
     </div>
   </div>
+
+  <% if (notice != null) { %>
+    <div class="alert alert-success"><%= Html.escape(notice) %></div>
+  <% } %>
+  <% if (error != null) { %>
+    <div class="alert alert-error"><%= Html.escape(error) %></div>
+  <% } %>
 
   <section class="card flush">
     <div class="card-head">
@@ -62,6 +75,7 @@
             <th>Specialty</th>
             <th>Office phone</th>
             <th>Status</th>
+            <th class="right"></th>
           </tr>
         </thead>
         <tbody>
@@ -86,6 +100,21 @@
                 <span class="pill pill-green">Active</span>
               <% } else { %>
                 <span class="pill pill-gray">Left team</span>
+              <% } %>
+            </td>
+            <td class="right">
+              <% if (m.getUserId() == myId) { %>
+                <span class="muted">You</span>
+              <% } else { %>
+                <form method="post" action="<%= ctx %>/app/roster" class="inline-form"
+                      <% if (m.isActive()) { %>onsubmit="return confirm('Deactivate <%= Html.escape(m.getDisplayName()).replace("&#39;", "\\&#39;") %>? They will be signed out and unable to log in.');"<% } %>>
+                  <input type="hidden" name="userId" value="<%= m.getUserId() %>">
+                  <input type="hidden" name="action" value="<%= m.isActive() ? "deactivate" : "reactivate" %>">
+                  <% if (showInactive) { %><input type="hidden" name="inactive" value="1"><% } %>
+                  <button type="submit" class="btn btn-sm <%= m.isActive() ? "btn-danger" : "btn-ghost" %>">
+                    <%= m.isActive() ? "Deactivate" : "Reactivate" %>
+                  </button>
+                </form>
               <% } %>
             </td>
           </tr>

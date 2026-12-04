@@ -1,6 +1,10 @@
 package cs157a.web.filter;
 
 import java.io.IOException;
+import java.sql.SQLException;
+
+import cs157a.dao.UserDAO;
+import cs157a.model.User;
 
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
@@ -25,6 +29,8 @@ import jakarta.servlet.http.HttpSession;
 @WebFilter("/app/*")
 public class AuthFilter implements Filter {
 
+    private final UserDAO userDao = new UserDAO();
+
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
@@ -40,6 +46,19 @@ public class AuthFilter implements Filter {
         if (!loggedIn) {
             res.sendRedirect(req.getContextPath() + "/index.jsp?error=timeout");
             return;                       // stop here, the servlet never runs
+        }
+
+        // The session was made at login, but a manager may have deactivated
+        // this member since then. One lookup by primary key per request.
+        User user = (User) session.getAttribute("user");
+        try {
+            if (!userDao.isActive(user.getUserId())) {
+                session.invalidate();
+                res.sendRedirect(req.getContextPath() + "/index.jsp?error=inactive");
+                return;
+            }
+        } catch (SQLException e) {
+            throw new ServletException("Could not check the account status", e);
         }
 
         chain.doFilter(request, response);   // logged in, carry on to the servlet

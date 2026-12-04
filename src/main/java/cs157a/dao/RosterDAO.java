@@ -61,4 +61,27 @@ public class RosterDAO {
         }
         return members;
     }
+
+    /**
+     * Marks a member as having left the team (active = 0), or brings them back
+     * (active = 1). Soft delete: the row stays, so their sessions and laps
+     * still point at a real user.
+     *
+     * team_id is in the WHERE clause, so a manager cannot change a member of
+     * another team by editing the user id in the form. Returns the number of
+     * rows changed: 0 means there is no such member on this team.
+     */
+    public int setActive(int teamId, int userId, boolean active) throws SQLException {
+
+        String sql = "UPDATE users SET active = ? WHERE user_id = ? AND team_id = ?";
+
+        try (Connection con = Db.get();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setBoolean(1, active);
+            ps.setInt(2, userId);
+            ps.setInt(3, teamId);
+            return ps.executeUpdate();
+        }
+    }
 }

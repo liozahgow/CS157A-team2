@@ -51,6 +51,8 @@
         <div class="alert alert-error">Wrong email or password.</div>
       <% } else if ("timeout".equals(error)) { %>
         <div class="alert alert-info">Please log in first.</div>
+      <% } else if ("inactive".equals(error)) { %>
+        <div class="alert alert-error">Your account has been deactivated by your team manager.</div>
       <% } %>
 
       <% if ("ok".equals(registered)) { %>

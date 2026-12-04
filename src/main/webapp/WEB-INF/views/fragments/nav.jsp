@@ -29,6 +29,7 @@
         if ("events".equals(active))   return new String[] { "Team",        "Events" };
         if ("sessions".equals(active)) return new String[] { "Engineering", "Sessions" };
         if ("setups".equals(active))   return new String[] { "Engineering", "Setup search" };
+        if ("compare".equals(active))  return new String[] { "Engineering", "Compare setups" };
         if ("leaderboard".equals(active)) return new String[] { "Performance", "Leaderboard" };
         if ("driver".equals(active))   return new String[] { "Performance", "My racing" };
         if ("admin".equals(active))    return new String[] { "Admin",       "Team approval" };
@@ -72,6 +73,7 @@
       <span class="rail-label">Engineering</span>
       <a class="rail-link <%= on(active, "sessions") %>" href="<%= ctx %>/app/sessions"><span class="ico ico-sessions"></span>Sessions</a>
       <a class="rail-link <%= on(active, "setups") %>"   href="<%= ctx %>/app/setups"><span class="ico ico-setups"></span>Setup search</a>
+      <a class="rail-link <%= on(active, "compare") %>"  href="<%= ctx %>/app/setup-compare"><span class="ico ico-compare"></span>Compare setups</a>
     <% } %>
 
     <% if (hasTeam) { %>

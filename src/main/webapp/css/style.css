@@ -260,6 +260,10 @@ code {
   -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='3.4'/><path d='M12 2.7v2.7M12 18.6v2.7M2.7 12h2.7M18.6 12h2.7M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9'/></svg>");
           mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='3.4'/><path d='M12 2.7v2.7M12 18.6v2.7M2.7 12h2.7M18.6 12h2.7M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9'/></svg>");
 }
+.ico-compare {
+  -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 7.5h13.5M14 4l3.5 3.5L14 11'/><path d='M20 16.5H6.5M10 13l-3.5 3.5L10 20'/></svg>");
+          mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M4 7.5h13.5M14 4l3.5 3.5L14 11'/><path d='M20 16.5H6.5M10 13l-3.5 3.5L10 20'/></svg>");
+}
 .ico-helmet {
   -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3.4 15.6a8.6 8.6 0 0 1 17.2-1.4v4.6H6.2a2.8 2.8 0 0 1-2.8-2.8z'/><path d='M11.4 10.4h9'/><path d='M14 10.4v4.4h6.6'/></svg>");
           mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3.4 15.6a8.6 8.6 0 0 1 17.2-1.4v4.6H6.2a2.8 2.8 0 0 1-2.8-2.8z'/><path d='M11.4 10.4h9'/><path d='M14 10.4v4.4h6.6'/></svg>");
@@ -700,6 +704,8 @@ tr.is-dim td { color: var(--muted); }
 tr.is-selected td { background: var(--panel-2); }
 tr.is-selected td:first-child { box-shadow: inset 2px 0 0 var(--red); }
 tr.is-best td { color: var(--purple); background: rgba(177, 92, 255, 0.06); }
+td.is-faster { color: var(--purple); }
+td.sub-cell { color: var(--text-2); font-size: 12.5px; white-space: normal; max-width: 320px; }
 tr.is-best td:first-child { box-shadow: inset 2px 0 0 var(--purple); }
 
 /* Status: a small square LED + mono caps */

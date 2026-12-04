@@ -80,6 +80,27 @@ public class UserDAO {
         }
     }
 
+    /**
+     * Whether a user may still use the app. AuthFilter asks this on every
+     * request, so a member the manager deactivates is signed out at once,
+     * not when their session happens to expire. A missing user counts as
+     * inactive.
+     */
+    public boolean isActive(int userId) throws SQLException {
+
+        String sql = "SELECT active FROM users WHERE user_id = ?";
+
+        try (Connection con = Db.get();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, userId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getBoolean("active");
+            }
+        }
+    }
+
     /*
      * The methods below take the caller's Connection instead of opening their
      * own, so a service class can run several of them as one transaction -

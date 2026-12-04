@@ -148,10 +148,12 @@
               <th class="num">Ride ht</th>
               <th class="num">Pressure</th>
               <th class="num">Spring</th>
+              <th class="right"></th>
             </tr>
           </thead>
           <tbody>
           <% int rank = 1;
+             int leaderId = results.get(0).getSetupId();
              for (SetupResult r : results) {
                boolean top = rank == 1; %>
             <tr class="<%= top ? "is-best" : "" %>">
@@ -173,6 +175,11 @@
               <td class="num mono"><%= r.getRideHeightMm()    == null ? "" : r.getRideHeightMm().toString() %></td>
               <td class="num mono"><%= r.getTirePressurePsi() == null ? "" : r.getTirePressurePsi().toString() %></td>
               <td class="num mono"><%= r.getSpringRate()      == null ? "" : r.getSpringRate().toString() %></td>
+              <td class="right">
+                <% if (r.getSetupId() != leaderId) { %>
+                  <a class="btn btn-ghost btn-sm" href="<%= ctx %>/app/setup-compare?a=<%= leaderId %>&b=<%= r.getSetupId() %>">Compare with P1</a>
+                <% } %>
+              </td>
             </tr>
           <% } %>
           </tbody>
