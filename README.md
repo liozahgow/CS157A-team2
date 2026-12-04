@@ -272,6 +272,11 @@ All ten functional requirements are built and working end to end.
   `RANK() OVER (PARTITION BY track_id ...)` in `DriverDashboardDAO`), the
   team's upcoming events, and can write feedback on their own sessions only.
   Setup names are never shown to drivers.
+- **Car setups** at `/app/car-setups`, for engineers and managers. Lists every
+  setup with how many sessions ran it and its best valid lap (LEFT JOINs, so
+  unused setups still show), and saves new ones, optionally copied from an
+  existing setup. Setups are never edited or deleted, because sessions point
+  at them; a changed setup is saved as a copy under a new name.
 - **Setup comparison** at `/app/setup-compare?a=&b=`, for engineers and
   managers. Shows which settings changed between two setups (B minus A) and
   the lap times each produced per track and weather, pivoted in one query

@@ -18,7 +18,7 @@ import jakarta.servlet.http.HttpServletResponse;
  * may a Team Manager, because the design says a manager can do everything an
  * engineer can. A Driver cannot: setups are not theirs to read.
  */
-@WebFilter({"/app/setups", "/app/setup-compare", "/app/sessions", "/app/session"})
+@WebFilter({"/app/setups", "/app/car-setups", "/app/setup-compare", "/app/sessions", "/app/session"})
 public class EngineerFilter implements Filter {
 
     @Override

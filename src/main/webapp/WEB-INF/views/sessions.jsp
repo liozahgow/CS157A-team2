@@ -233,6 +233,7 @@
                 </option>
               <% } %>
             </select>
+            <span class="hint">Not in the list? <a href="<%= ctx %>/app/car-setups">Write a new setup down</a> first.</span>
           </div>
           <div class="field">
             <label for="sessionType">Session type</label>

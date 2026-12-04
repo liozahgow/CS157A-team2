@@ -16,6 +16,19 @@ public class CarSetup {
     private BigDecimal springRate;
     private String     notes;
 
+    // Usage, filled in only by CarSetupDAO.findByTeamWithUsage.
+    private int        sessionCount;   // sessions that ran this setup
+    private BigDecimal bestLapSec;     // best valid lap on it, null when none
+
+    /** The best lap written the way a timing screen shows it, "-" when there is none. */
+    public String getBestLapFormatted() { return DriverStanding.formatLap(bestLapSec); }
+
+    public int getSessionCount()              { return sessionCount; }
+    public void setSessionCount(int v)        { this.sessionCount = v; }
+
+    public BigDecimal getBestLapSec()         { return bestLapSec; }
+    public void setBestLapSec(BigDecimal v)   { this.bestLapSec = v; }
+
     public int getSetupId()                { return setupId; }
     public void setSetupId(int v)          { this.setupId = v; }
 

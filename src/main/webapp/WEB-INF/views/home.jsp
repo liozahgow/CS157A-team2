@@ -42,6 +42,7 @@
     }
     if (isEngineer) {
         modules.add(new String[] { "/app/sessions", "Sessions",      "Record sessions, lap times and tire usage." });
+        modules.add(new String[] { "/app/car-setups", "Car setups", "Write down a new setup, or copy one and change it." });
         modules.add(new String[] { "/app/setups",   "Setup search",  "Fastest setup per track, class and weather." });
         modules.add(new String[] { "/app/setup-compare", "Compare setups", "Two setups side by side: what changed, and the lap times." });
     }
